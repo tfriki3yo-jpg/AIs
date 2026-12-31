@@ -31,7 +31,9 @@ def song():
 def cues():
     global BGM2
     BGM2=song()
-    sfx('whoosh',.12,.18);sfx('pop',.4,.12)
+    sfx('whoosh',.02,.2)
+    for k in range(7):sfx('pop',.12+k*.14,.13)
+    for k in range(5):sfx('pop',A('1b')-.0+k*.12,.10)
     for a in('1b','14'):
         t=T(Z(a)-A(a));put(np.sin(2*np.pi*np.cumsum(2300+500*np.sin(2*np.pi*3*t))/SR)*np.minimum(t/.1,1)*np.minimum((t[-1]-t)/.05,1),A(a)+.05,.035);sfx('pop',A(a)+.16,.14)
     sfx('sad',A('2')-.3,.12)

@@ -3,7 +3,7 @@ import json,os
 V=json.load(open('SC-069/video/episodes/SC-069/script.json'))['voices'];V.pop('news')
 S=[]
 def a(i,s,cap,tts,post=.2,**k):S.append(dict(id=i,s=s,cap=cap,tts=tts,post=post,**k))
-a('1','ore','紅白に、出たい。','こうはくに、出たい！',.3,pre=.35)
+a('1','ore','紅白に、出たい。','こうはくに、でたい！',.3,pre=.35)
 SC=dict(kana="ア'アアア",scream=[[5.15,.28],[5.0,.3],[5.35,.35],[5.1,.45]])
 a('1b','ore','ア゛ーーー！','あああ',.35,**SC)
 a('2','hakaru','歌以外で、\nいきましょう。','歌いがいで、いきましょう。',.45)
