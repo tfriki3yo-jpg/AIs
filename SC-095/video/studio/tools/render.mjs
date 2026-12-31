@@ -1,0 +1,13 @@
+// 使い方: node render.mjs <ep> stills 1.2,3.4  |  node render.mjs <ep> video [並列数] [差し替えるコマ 0-120,880-915]
+import http from 'http';import fs from 'fs';import path from 'path';import {spawn} from 'child_process';import {createRequire} from 'module';
+const require=createRequire(import.meta.url);let pw;try{pw=require('playwright')}catch{pw=require('/opt/node22/lib/node_modules/playwright')}
+const studio=path.resolve(import.meta.dirname,'..'),repo=path.resolve(studio,'..');const [ep,mode,arg,range]=process.argv.slice(2);const out=`${repo}/episodes/${ep}/out`;
+const mt={'.js':'text/javascript','.mjs':'text/javascript','.html':'text/html','.css':'text/css','.json':'application/json','.woff2':'font/woff2'};
+const srv=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0]);const root=u.startsWith('/episodes/')?repo:studio;const f=path.join(root,u==='/'?'index.html':u);if(!f.startsWith(root)||!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':mt[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)}).listen(0);
+await new Promise(r=>srv.on('listening',r));const url=`http://localhost:${srv.address().port}/?ep=${ep}`;
+const tl=JSON.parse(fs.readFileSync(`${out}/timeline.json`));
+async function open(){const b=await pw.chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:{width:1080,height:1920}});p.on('console',m=>m.type()==='error'&&console.log('E',m.text()));p.on('pageerror',e=>{console.log('PE',e.stack);process.exit(1)});await p.goto(url);await p.waitForFunction('window.ready',null,{timeout:90000});return[b,p]}
+const shot=async(p,t)=>Buffer.from(await p.evaluate(t=>window.renderFrame(t),t),'base64');
+if(mode==='stills'){const ts=arg.split(',').map(Number);fs.mkdirSync(`${out}/stills`,{recursive:true});await Promise.all([0,1,2].map(async k=>{const mine=ts.filter((_,i)=>i%3===k);if(!mine.length)return;const[b,p]=await open();for(const t of mine)fs.writeFileSync(`${out}/stills/${t.toFixed(2).padStart(5,'0')}.jpg`,await shot(p,t));await b.close()}))}
+else{const n=+arg||4,N=Math.round(tl.dur*tl.fps),d=`${out}/frames`;fs.mkdirSync(d,{recursive:true});const list=range?range.split(',').flatMap(r=>{const[a,b]=r.split('-').map(Number);return Array.from({length:b-a+1},(_,i)=>a+i)}):Array.from({length:N},(_,i)=>i);let next=0;const t0=Date.now();await Promise.all(Array.from({length:n},async()=>{const[b,p]=await open();while(next<list.length){const f=list[next++];fs.writeFileSync(`${d}/${String(f).padStart(5,'0')}.jpg`,await shot(p,f/tl.fps));if(f%200===0)console.log(f,N,((Date.now()-t0)/1000).toFixed(0)+'s')}await b.close()}))}
+srv.close();
