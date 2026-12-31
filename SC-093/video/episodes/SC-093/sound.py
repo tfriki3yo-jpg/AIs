@@ -12,7 +12,7 @@ def song():
     o=np.zeros(N);q=60/132/2;M=lambda n:440*2**((n-69)/12);e=Z('10')+.12
     me=[62,None,65,67,69,None,67,65,62,None,60,62,65,None,None,None,69,None,72,74,72,None,69,67,65,67,69,None,62,None,None,None]
     ba=[38,38,45,38,41,41,36,38]
-    skip=[(A('1b')-.15,A('2')-.2),(A('6')-.72,A('6')-.05)]
+    skip=[]
     i=0;t=0
     while t<e:
         if not any(a<=t<b for a,b in skip):
@@ -31,24 +31,11 @@ def song():
 def cues():
     global BGM2
     BGM2=song()
-    sfx('whoosh',.02,.2)
-    for k in range(7):sfx('pop',.12+k*.14,.13)
-    for k in range(5):sfx('pop',A('1b')-.0+k*.12,.10)
-    for a in('1b','14'):
-        t=T(Z(a)-A(a));put(np.sin(2*np.pi*np.cumsum(2300+500*np.sin(2*np.pi*3*t))/SR)*np.minimum(t/.1,1)*np.minimum((t[-1]-t)/.05,1),A(a)+.05,.035);sfx('pop',A(a)+.16,.14)
-    sfx('sad',A('2')-.3,.12)
-    sfx('shutter',A('3a')-.2,.28);sfx('zipper',A('3a')+.05,.08);sfx('pop',A('3b')-.02,.18);sfx('pop',A('3b')+.85,.18)
-    for k in range(14):sfx('tick',A('3b')+.3+k*.15,.09)
-    sfx('thud',A('3c')+.38,.32);sfx('sad',A('3c')+.75,.16)
-    sfx('whoosh',A('4')-.15,.24)
-    sfx('shutter',A('5a')-.2,.25)
-    for k in range(34):sfx('tick',A('5a')+.15+k*.043,.08)
-    sfx('ding',A('5a')+2.1,.26)
-    sfx('shutter',A('5b')-.2,.22);t=A('5b')-.1
-    while t<A('5c')+.8:sfx('clack',t,.10);t+=1/3.2
-    sfx('thud',A('5c')-.35,.22);sfx('brass',A('5c')+.92,.28);sfx('ding',A('5c')+.95,.16)
-    for k,n in enumerate((84,88,91,96)):add(fx,tone(m(n),.6,.002,7,(1,.3)),A('6')-.68+k*.09,.10)
-    sfx('thud',A('6')-.1,.32)
+    sfx('whoosh',.0,.22);sfx('thud',.14,.34)
+    for k,n in enumerate((84,88,91,96)):add(fx,tone(m(n),.6,.002,7,(1,.3)),.1+k*.06,.10)
+    for k in range(7):sfx('pop',.14+k*.14,.13)
+    t=T(Z('14')-A('14'));put(np.sin(2*np.pi*np.cumsum(2300+500*np.sin(2*np.pi*3*t))/SR)*np.minimum(t/.1,1)*np.minimum((t[-1]-t)/.05,1),A('14')+.05,.035)
+    for k in range(5):sfx('pop',A('14')+k*.12,.10)
     sfx('shutter',A('7a')-.2,.25)
     for k in range(30):sfx('clack',A('7a')+.05+2.65*(k/30),.10)
     sfx('brass',A('7a')+2.75,.3);ch=FX['cheer'](1.2);put(ch,A('7a')+2.75,.13)
