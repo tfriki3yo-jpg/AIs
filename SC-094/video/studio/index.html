@@ -1,0 +1,8 @@
+<!doctype html><meta charset=utf-8>
+<style>body{margin:0;background:#000}</style><script type=importmap>{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+<script type=module>const ep=new URLSearchParams(location.search).get('ep');
+const tl=await(await fetch(`/episodes/${ep}/out/timeline.json`)).json();const sc=await(await fetch(`/episodes/${ep}/scenes.js`)).text();
+const all=[...new Set(sc+JSON.stringify(tl)+(await(await fetch('/lib/chars.js')).text()))].join('');
+for(const[p,f,a,w]of[['dela-gothic-one',400,'Dela',400],['m-plus-rounded-1c',800,'Round',800],['noto-sans-jp',900,'Noto',900],['noto-sans-jp',700,'NotoB',700],['shippori-mincho',800,'Min',800]]){const b=`/node_modules/@fontsource/${p}/`;const c=(await(await fetch(b+f+'.css')).text()).replace(/font-family:[^;]+;/g,`font-family:'${a}';`).replace(/url\(\.\//g,`url(${b}`);const e=document.createElement('style');e.textContent=c;document.head.append(e)}
+await Promise.all([['Dela',400],['Round',800],['Noto',900],['NotoB',700],['Min',800]].map(([f,w])=>document.fonts.load(`${w} 40px "${f}"`,all)));
+const m=await import(`/episodes/${ep}/scenes.js`);window.renderFrame=await m.init(tl);window.ready=true</script>
