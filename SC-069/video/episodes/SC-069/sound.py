@@ -1,0 +1,40 @@
+# SC-069 第2版の音の割り当て。mix.py が読み込む
+TU=A('1e')-.1;TN=A('4d')-.32
+LOUD=((0,Z('1e')+.05),(A('2a')-.12,Z('2d')+.06),(A('3a')-.12,TN),(A('4x')+.42,Z('4a')+.55),(A('5a')-.12,A('5b')-.1),(A('5c')-.05,A('8d')-.1),(A('9a')-.12,A('9c')-.42))
+HOT=(A('2a')-.12,Z('2d')+.06);LOFI=None
+def cues():
+    global fx
+    sfx('whoosh',.2,.3);sfx('thud',.8,.3)
+    for k in range(3):sfx('step',1.0+k*.16,.05)
+    sfx('zipper',1.5,.13);sfx('clack',1.85,.18)
+    for k in range(4):sfx('step',1.95+k*.15,.12)
+    sfx('whoosh',A('1e')-.1,.18);sfx('thud',A('1e')+.12,.3);sfx('step',A('1e')+.5,.1)
+    for i in('2a','2b','2c','2d'):sfx('whoosh',A(i)-.14,.3);sfx('thud',A(i)-.02,.42)
+    ch=FX['cheer'](Z('2d')+.08-A('2a')+.12);add(fx,ch/np.abs(ch).max(),A('2a')-.12,.17)
+    for k in range(7):sfx('clack',A('2c')+.2+k*.2,.05+.012*k)
+    sfx('tick',Z('2d')+.15,.12);sfx('shutter',A('3a')-.18,.3);sfx('zipper',A('3a'),.1)
+    for q in(1.17,1.57,1.92):sfx('pop',A('3a')+q,.18)
+    sfx('shutter',A('3b')-.18,.25)
+    for k in range(6):sfx('sniff',A('3b')+.1+k*.45,.13)
+    d3=(A('4f')-.37-A('3b')-.17)/5
+    for k in range(5):sfx('tick',A('3b')+.17+k*d3,.22)
+    sfx('shutter',A('5a')-.18,.25);u=(A('5b')+.35-A('5a')-.52)
+    for k in range(24):sfx('tick',A('5a')+.52+u*k/24,.10)
+    sfx('ding',A('5b')+.35,.26);sfx('thud',A('5x')-.04,.45);sfx('sad',A('5x')+.35,.14);sfx('ding',A('5c')+.45,.22);sfx('pop',A('5c')+.45,.2)
+    for j,i in enumerate(('4f','4e','4c','4b','4a')):sfx('whoosh',A(i)-.12,.12+.03*j);sfx('thud',A(i)-.03,.24+.05*j);sfx('pop',A(i)+.02,.12)
+    for i in('4e','4c','4b','4a'):sfx('ding',A(i)+.35,.12)
+    for k,n in enumerate((79,84,79)):add(fx,tone(m(n),.35,.002,8,(1,0,.3)),TN+k*.12,.2)
+    sfx('thud',A('4d')+1.55,.3);sfx('sad',A('4x')-.12,.24)
+    sfx('brass',Z('4a')-.12,.36);ch=FX['cheer'](1.0);add(fx,ch/np.abs(ch).max(),Z('4a')-.1,.1)
+    for k in range(5):sfx('pop',A('8a')-.02+k*.13,.14)
+    sfx('whoosh',A('8b')-.05,.25);sfx('brass',A('8b')+.7,.42);ch=FX['cheer'](A('8d')-.1-A('8b')-.75);add(fx,ch/np.abs(ch).max(),A('8b')+.75,.13);sfx('ding',A('8b')+1.08,.16);sfx('whoosh',A('8d')-.1,.26)
+    for k in range(5):sfx('step',A('8d')+.42+k*.13,.17)
+    sfx('ding',A('9a')-.05,.12)
+    for k in range(13):sfx('step',A('9a')+.75+k*.28,.1)
+    sfx('shutter',A('9c')-.38,.3)
+    room=filt(rng.standard_normal(N),'lowpass',400)*.012;w=np.zeros(N);w[int((A('9c')-.38)*SR):]=1;fx+=room*w
+    for k in range(5):sfx('step',A('9c')-.1+k*.28,.07)
+    sfx('clack',A('9c')+1.35,.09);sfx('step',A('9c')+1.9,.08)
+    sfx('whoosh',A('9c')+.05,.1)
+    for k in range(4):sfx('pop',A('9c')+.45+k*.28,.06)
+    y=filt(rng.standard_normal(int(3*SR)),'bandpass',[120,500])*np.minimum(T(3)/1.2,1)*np.exp(-.5*T(3));add(fx,y/np.abs(y).max(),A('9c')+.6,.05)
