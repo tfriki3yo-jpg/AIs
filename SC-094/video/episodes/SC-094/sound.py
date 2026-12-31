@@ -1,6 +1,6 @@
 # SC-094 の音。曲は全部このファイルで作るオリジナル（既存曲・放送の音は使わない）
 LOUD=();HOT=(0,0);LOFI=None;BGD=.42
-VG={'5c':1.25,'3w':.55,'3u':.6,'3g':.75,'2x':1.1,'5d':.95}
+VG={'0m':1.15,'5c':1.25,'3w':.55,'3u':.6,'3g':.75,'2x':1.1,'5d':.95}
 nt=lambda n:440*2**((n-69)/12)
 def cem(n,d=.5,g=1): # チェンバロ風：はじく音＋細かい倍音
     y=tone(nt(n),d,.0015,7,(1,.75,.6,.45,.35,.25,.18,.12));y[:120]+=rng.standard_normal(120)*.25;return y*g*.3
@@ -38,7 +38,10 @@ def compose():
             t+=q;i+=1
         m+=fade(b,a,z)*g
     M=[(0,4,7),(7,11,14),(9,12,16),(5,9,12)];Mi=[(0,3,7),(-4,0,3),(3,7,10),(-2,2,5)];M2=[(5,9,12),(7,11,14),(4,7,11),(9,12,16)]
-    menuet(0,A('1b')-.1,drum=True,g=1.0);menuet(A('1b')-.1,A('2a')-.14,150,62,3,.8)
+    # 導入：速すぎるチェンバロ＋ドラム。カットの変わり目で調も変わる
+    pop4(0,A('1b')-.1,184,lambda t:[62,65,63,67,66,62][sum(t>=c for c in(.42,.78,1.12,1.45,1.78))],M,1.0)
+    for k in range(int((A('1b')-.15)/.055)):put(cem(74+[0,4,7,12,11,7,5,2][k%8]+(k//8)%3*2,.2),k*.055,.55)
+    menuet(A('1b')-.1,A('2a')-.14,184,62,3,.9,drum=True)
     # 1組目：画面の床と同じ所で レ→ミ♭→ド→ミ と転調する
     T0=A('2b')-.11;ks=[(0,62),(T0+1.17,63),(T0+1.95,60),(A('2x')-.02,64)]
     pop4(A('2a')-.14,A('2d')-.12,150,lambda t:[k for a,k in ks if t>=a][-1],M,1.05)
@@ -58,8 +61,18 @@ def cues():
     BGM2=compose()
     put=lambda x,t,g:add(fx,x/np.abs(x).max(),t,g)
     S1=Z('5c');TU=S1+1.25;TW=TU+.35;TP=TW+1.25;TC=TP+.3
-    sfx('thud',.02,.4);sfx('brass',.06,.2);sfx('whoosh',.95,.3)
-    sfx('whoosh',A('1b')-.15,.25);sfx('pop',A('1b')+.9,.12);sfx('pop',A('1b')+1.9,.12);sfx('shutter',A('1c')-.1,.15)
+    crash=lambda d=.7:noise(d,900,12000,6)+sum(tone(f,d,.001,9) for f in(523,811,1307,2093))*.25
+    put(sweep(90,700,.4,1),0,.22);sfx('thud',.0,.5);put(crash(.6),.02,.24)
+    sfx('thud',.42,.45);sfx('boing',.44,.3)
+    for k in range(6):sfx('clack',.79+k*.055,.24)
+    put(crash(.4),.80,.14);sfx('ding',1.14,.22)
+    put(sweep(300,1500,.33,1),1.45,.12);sfx('whoosh',1.45,.3);sfx('whoosh',1.62,.3)
+    sfx('thud',1.78,.5);put(crash(.9),1.78,.26);sfx('brass',1.8,.26)
+    for k in range(10):sfx('pop',.8+k*.13,.09)
+    sfx('shutter',A('1b')-.12,.3);sfx('thud',A('1b')-.08,.4)
+    TM=A('1b')+1.75;sfx('whoosh',TM-.05,.28);sfx('thud',TM,.3)
+    for k in range(9):sfx('pop',TM+.05+k*.16,.09)
+    sfx('shutter',A('1c')-.1,.2)
     for i in('2a','3a','4a'):
         sfx('whoosh',A(i)-.2,.28);sfx('thud',A(i)-.08,.4);c=FX['cheer'](1.1);put(c*np.exp(-1.2*T(1.1)),A(i)-.05,.12)
     T0=A('2b')-.11;sfx('shutter',T0,.25)
