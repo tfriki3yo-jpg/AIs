@@ -1,0 +1,40 @@
+// 植物まわりの部品（すべて独自デザイン）
+import * as THREE from 'three';
+import {mergeGeometries} from '/node_modules/three/examples/jsm/utils/BufferGeometryUtils.js';
+import * as K from './chars.js';
+import {hash,lerp,clamp} from './util.js';
+const V=(x,y,z)=>new THREE.Vector3(x,y,z),{mat,sphere:S,capsule:C,box:B,cyl:Y,group:G}=K;
+// 葉: 付け根が原点、先が+y、表が+z
+export function leaf(l=1,w=.5,c='#3fa650',o={}){const s=new THREE.PlaneGeometry(1,1,24,40),p=s.attributes.position,col=[];const A=new THREE.Color(c),D=new THREE.Color(c).multiplyScalar(.62),V2=new THREE.Color(o.vein||'#c9ec9a');for(let i=0;i<p.count;i++){const u=p.getX(i)*2,v=p.getY(i)+.5,ww=w*Math.pow(Math.sin(Math.PI*Math.pow(v,.72)),.8);p.setXYZ(i,u*ww*.5,v*l,-.22*l*v*v+.1*w*u*u);const k=Math.abs(u)<.05?V2:A.clone().lerp(D,.35*Math.abs(u)+.25*(1-v)+(Math.abs(Math.sin(v*20-Math.abs(u)*4))<.16?.4:0));col.push(k.r,k.g,k.b)}s.setAttribute('color',new THREE.Float32BufferAttribute(col,3));s.computeVertexNormals();const m=new THREE.Mesh(s,mat('#fff',{vertexColors:true,side:2,roughness:.45}));m.castShadow=m.receiveShadow=true;return m}
+// 観葉植物。look(方向)で葉が向く
+export function houseplant(){const g=new THREE.Group();const pot=new THREE.Mesh(new THREE.LatheGeometry([[.01,0],[.5,0],[.68,.95],[.76,.95],[.76,1.12],[.62,1.12],[.6,.98],[.01,.98]].map(p=>new THREE.Vector2(...p)),48),mat('#f2f0e6',{roughness:.35}));pot.castShadow=pot.receiveShadow=true;g.add(pot,Y(.6,.6,.04,mat('#4a3324',{roughness:1}),0,1.0,0),Y(.95,.9,.1,mat('#d98a5a'),0,.02,0));
+ g.leaves=[];const L=[[0,2.75,0,1.35,.95],[-.62,2.3,.2,1.2,.85],[.66,2.2,.1,1.25,.88],[-.38,1.75,.5,1.0,.75],[.45,1.65,.5,1.0,.75],[-.85,1.65,-.2,1.1,.8],[.9,1.55,-.25,1.1,.8],[.1,3.2,-.4,1.1,.8],[-.3,2.9,-.5,1.1,.8]];
+ L.forEach(([x,y,z,l,w],i)=>{const c=new THREE.CatmullRomCurve3([V(x*.1,1,z*.1),V(x*.35,lerp(1,y,.55),z*.4),V(x,y,z)]),t=new THREE.Mesh(new THREE.TubeGeometry(c,16,.045,8),mat('#5c9a3e'));t.castShadow=true;const h=new THREE.Group();h.position.set(x,y,z);const f=leaf(l,w,['#3fa650','#349447','#4db35a'][i%3]);f.position.y=-.1;h.add(f);h.home=[(.25-.1*(i%3)),x*1.1,-x*.75];h.i=i;g.add(t,h);g.leaves.push(h)});
+ // a:0=ふつう 1=こちらを向く
+ g.pose=(t,a=0,yaw=0,tw=0)=>g.leaves.forEach((h,i)=>{const s=.025*Math.sin(t*1.7+i*1.3);h.rotation.set(lerp(h.home[0]+s,.05,a),lerp(h.home[1],yaw,a),lerp(h.home[2]+s,-h.position.x*.35,a)+tw*(i===3?.35*Math.sin(t*26):0))});g.pose(0);return g}
+// 花。k: 0つぼみ 1満開
+export function flower(c='#ff8fb0',c2='#ffd23c',n=9){const g=new THREE.Group(),P=[];for(let i=0;i<n;i++){const h=new THREE.Group(),p=S(.3,mat(c,{roughness:.6}),0,.42,0,.62,1.25,.22);h.rotation.z=i/n*Math.PI*2;h.add(p);g.add(h);P.push(h)}g.add(S(.3,mat(c2,{roughness:.7}),0,0,.06,1,1,.55));g.set=k=>{P.forEach(h=>h.scale.set(.25+.75*k,.2+.8*k,1))};return g}
+// 案内板の人形のような人
+export function pict(c='#ffffff'){const m=mat(c,{roughness:.6}),g=G(S(.3,m,0,1.72,0),C(.27,.55,m,0,.95,0),C(.1,.6,m,-.38,1.0,0,0,0,-.12),C(.1,.6,m,.38,1.0,0,0,0,.12),C(.12,.5,m,-.14,.3,0),C(.12,.5,m,.14,.3,0));return g}
+// 色つきの部品を1つの形にまとめる（森用）
+const tint=(g,c)=>{g=g.index?g.toNonIndexed():g;const k=new THREE.Color(c),n=g.attributes.position.count,a=new Float32Array(n*3);for(let i=0;i<n;i++)a.set([k.r,k.g,k.b],i*3);g.setAttribute('color',new THREE.BufferAttribute(a,3));g.deleteAttribute('uv');return g};
+const ball=(r,x,y,z,c,d=2)=>tint(new THREE.IcosahedronGeometry(r,d).translate(x,y,z),c);
+export const treeGeo=(d=2,k=0)=>k?mergeGeometries([tint(new THREE.CylinderGeometry(.1,.16,.8,8).translate(0,.4,0),'#7a5233'),tint(new THREE.ConeGeometry(.62,1.0,10).translate(0,1.1,0),'#2f8f55'),tint(new THREE.ConeGeometry(.48,.9,10).translate(0,1.6,0),'#37a061'),tint(new THREE.ConeGeometry(.32,.75,10).translate(0,2.1,0),'#45b26d')]):mergeGeometries([tint(new THREE.CylinderGeometry(.1,.17,1.1,8).translate(0,.55,0),'#80573a'),ball(.58,0,1.55,0,'#48a957',d),ball(.42,-.4,1.3,.1,'#3c9a4d',d),ball(.42,.42,1.35,.05,'#43a353',d),ball(.38,.05,2.0,.02,'#5bbd66',d)]);
+export const manGeo=()=>mergeGeometries([ball(.24,0,1.42,0,'#ffd2a8',1),tint(new THREE.CapsuleGeometry(.22,.45,4,8).translate(0,.8,0),'#ffffff'),tint(new THREE.CapsuleGeometry(.09,.4,3,6).translate(-.11,.27,0),'#5a6f9a'),tint(new THREE.CapsuleGeometry(.09,.4,3,6).translate(.11,.27,0),'#5a6f9a')]);
+export function flock(geo,n,o={}){const m=new THREE.InstancedMesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.75,...o}),n);m.frustumCulled=false;m.castShadow=m.receiveShadow=true;const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),P=V(0,0,0),s=V(1,1,1);m.put=(i,x,y,z,k=1,ry=0,rx=0,rz=0,ky=k)=>{P.set(x,y,z);Q.setFromEuler(E.set(rx,ry,rz));k=k||1e-4;s.set(k,ky||1e-4,k);M.compose(P,Q,s);m.setMatrixAt(i,M)};m.done=()=>{m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true};return m}
+// 近くで見る木。葉だけが揺れる
+export function bigTree(sd=1,c='#2f7a4a'){const g=new THREE.Group(),bk=mat('#4d3a30',{roughness:.95});const pts=[V(0,-.2,0),V(.12*Math.sin(sd),2,0),V(-.15*Math.cos(sd),4.2,.1),V(.1,6.6,0)],cv=new THREE.CatmullRomCurve3(pts);const tg=new THREE.TubeGeometry(cv,40,.62,20),p=tg.attributes.position,q=V();for(let i=0;i<p.count;i++){q.fromBufferAttribute(p,i);const f=cv.getPoint(clamp((q.y+.2)/6.8)),k=(1.35-.09*q.y+(q.y<.8?(.8-q.y)*.7:0))*(1+.07*Math.sin(Math.atan2(q.z-f.z,q.x-f.x)*9+q.y*1.3));p.setXYZ(i,f.x+(q.x-f.x)*k,q.y,f.z+(q.z-f.z)*k)}tg.computeVertexNormals();const t=new THREE.Mesh(tg,bk);t.castShadow=t.receiveShadow=true;g.add(t);
+ for(const s of[-1,1]){const b=C(.17,1.6,bk,s*1.0,4.9,.1,0,0,-s*.95);g.add(b)}
+ // 幹のうろ（さりげなく顔に見える程度）
+ const dk=mat('#1d1512',{roughness:1});g.add(S(.13,dk,-.27,3.05,.74,.9,1.25,.35),S(.12,dk,.25,3.0,.74,.9,1.15,.35));g.mouth=S(.17,dk,.0,2.52,.79,1.2,.22,.3);g.add(g.mouth);
+ g.lv=[];for(let i=0;i<70;i++){const a=hash(i*1.7+sd)*6.283,e=hash(i*3.1+sd)*2-1,r=Math.sqrt(1-e*e);const o=S(.62+.35*hash(i+sd),mat(new THREE.Color(c).offsetHSL(.03*(hash(i*5)-.5),0,.09*(hash(i*7)-.5)),{roughness:.85}),Math.cos(a)*r*2.3,6.9+e*1.35,Math.sin(a)*r*1.7);o.geometry=LG;o.rotation.set(a,e*3,a*2);o.h=o.position.clone();g.add(o);g.lv.push(o)}
+ g.sway=(t,k=.3)=>g.lv.forEach((o,i)=>{o.position.x=o.h.x+.05*k*Math.sin(t*(2+4*k)+i);o.position.y=o.h.y+.06*k*Math.sin(t*(3+6*k)+i*2.1)});return g}
+const LG=(()=>{const g=new THREE.IcosahedronGeometry(1,1);return g})();
+// 雑草。hand:0..1で葉が「待って」と持ち上がる
+export function weed(k=1){const g=new THREE.Group();g.bl=[];for(let i=0;i<11;i++){const s=i-5,h=new THREE.Group(),f=leaf(.75+.35*hash(i*3),.13,i%2?'#6cbf3f':'#58a934',{vein:'#a9e070'});h.add(f);h.position.set(s*.035,0,(hash(i)-.5)*.12);h.r=[.1+.3*hash(i+2),(hash(i+5)-.5)*1.2,-s*.2];g.add(h);g.bl.push(h)}
+ const st=C(.025,.9,mat('#7bc84a'),0,.5,.05);g.add(st);g.fl=G(S(.09,mat('#ffe14a'),0,0,0,1,.8,1));for(let i=0;i<6;i++){const a=i/6*6.283;g.fl.add(S(.07,mat('#ffffff'),Math.cos(a)*.13,-.01,Math.sin(a)*.13,1,.5,1))}g.fl.position.set(0,1.02,.05);g.add(g.fl);g.st=st;
+ g.arms=[-1,1].map(s=>{const h=new THREE.Group();h.add(leaf(.5,.26,'#7fd14c'));h.position.set(s*.03,.62,.07);g.add(h);h.s=s;return h});
+ g.pose=(t,hand=0,shy=0)=>{g.bl.forEach((h,i)=>h.rotation.set(h.r[0]+.03*Math.sin(t*2+i),h.r[1],h.r[2]*(1-.35*shy)+.03*Math.sin(t*2.3+i)));g.arms.forEach(h=>h.rotation.set(lerp(.35,-.05,hand),0,h.s*lerp(-1.75,-.75,hand)+hand*.05*Math.sin(t*22)));g.fl.position.x=.02*Math.sin(t*2)-.07*shy;g.fl.rotation.x=.35*hand+.2*shy};g.pose(0);g.scale.setScalar(k);return g}
+export function watering(){const m=mat('#3f8fd8',{roughness:.3}),g=G(Y(.32,.36,.5,m,0,.25,0),C(.05,.62,m,.52,.38,0,0,0,-.85),Y(.13,.07,.12,m,.82,.65,0));const h=new THREE.Mesh(new THREE.TorusGeometry(.24,.04,8,24,Math.PI),m);h.position.set(-.18,.45,0);h.rotation.z=.6;g.add(h);return g}
+// 音を聞くラッパ型センサー（ハカル用）
+export function hornSensor(){const m=mat('#ffc04a',{metalness:.55,roughness:.28}),g=new THREE.Group(),h=new THREE.Mesh(new THREE.LatheGeometry([[.06,0],[.09,.25],[.16,.5],[.34,.72],[.5,.8]].map(p=>new THREE.Vector2(...p)),36),mat('#ffc04a',{metalness:.55,roughness:.28,side:2}));h.rotation.z=.9;h.position.y=.1;g.add(h,S(.12,m,0,.1,0));return g}
