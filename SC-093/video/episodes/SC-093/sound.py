@@ -53,6 +53,10 @@ def cues():
     sfx('shutter',A('7b')-.2,.25);a,b=A('7b')+.1,A('7c')+.7
     for k in range(40):sfx('tick',a+(b-a)*k/40,.08)
     sfx('thud',A('7c')+1.12,.45);sfx('sad',A('7c')+1.3,.12)
+    sfx('whoosh',A('7d')-.15,.24);sfx('shutter',A('7e')-.2,.25)
+    for q in(0,.08,.16):sfx('pop',A('7e')-.15+q,.12)
+    for q in(.18,.55):sfx('pop',A('7e')+q,.18)
+    sfx('sad',A('7e')+1.3,.2);sfx('whoosh',A('7f')-.12,.2);sfx('ding',A('7f')-.05,.14)
     s0=A('8')-4.35
     for k in range(4):sfx('whoosh',s0+k*1.02-.05,.16)
     sfx('clack',s0+.42,.4);sfx('boing',s0+.45,.22)
