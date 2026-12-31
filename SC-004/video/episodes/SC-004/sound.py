@@ -31,6 +31,10 @@ def cues():
     put(sweep(300,1500,.5,1),A('2a')-.2,.12);sfx('zipper',A('2a')+.7,.14);sfx('ding',A('2a')+1.2,.2)
     sfx('whoosh',A('2b')-.1,.2)
     for k in range(12):sfx('tick',A('2b')+.18+k*.1,.12)
+    # 2.5 映像を止めて線を引く
+    sfx('whoosh',A('2c')-.2,.18);sfx('shutter',A('2c')+.75,.4);sfx('zipper',A('2d')+.1,.16);sfx('pop',A('2d')+.7,.2);sfx('tick',A('2d')+1.25,.2);put(sweep(500,1300,.9,.5),A('2e')-.27,.08)
+    for k in range(5):sfx('pop',A('2e')+.23+k*.24,.2)
+    sfx('ding',A('2e')+1.5,.18)
     sfx('whoosh',A('3a')-.2,.18);sfx('zipper',A('3a')+.15,.14);sfx('clack',A('3a')+.62,.32)
     sfx('whoosh',A('3b')-.1,.2);put(sweep(400,900,1.3,.3)*np.sin(2*np.pi*12*T(1.3)).clip(0),A('3b')+.35,.07);sfx('ding',A('3b')+1.25,.16)
     sfx('whoosh',A('3c')-.25,.35);put(sweep(200,1300,.9,.5),A('3c')-.2,.12);sfx('boing',A('3c')+.72,.2);sfx('ding',A('3c')+1.0,.22)

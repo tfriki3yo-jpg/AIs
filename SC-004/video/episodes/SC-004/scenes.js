@@ -57,13 +57,41 @@ sm.push([0,A('2a')-.2,t=>{const T=Math.min(t,TF),fz=t>=TF;world(t,false);camHero
  cap(t)}]);
 
 // ----- 2 身長 → 龍のスキャン -----
-const camM=t=>{const a=ease(seg(t,A('2b')-.15,A('2b')+.5)),b=ease(seg(t,A('2b')+.3,A('3a')-.1));cam.fov=40;const p=V(lerp(-.6,.35,seg(t,A('2a')-.2,A('2b'))),2.4,12.3).lerp(V(-3.2,6.5,20.5),a).lerp(V(4.4,7.3,20),b);cam.position.copy(p);cam.lookAt(V(.15,1.5,0).lerp(V(.35,3.2,0),a))};
-sm.push([A('2a')-.2,A('3a')-.18,t=>{hk.visible=ct.visible=false;const w=seg(t,A('2a')-.2,A('2a')+.3);world(t,true);camM(t);st.draw(s,cam);
+const camM=t=>{const a=ease(seg(t,A('2b')-.15,A('2b')+.5)),b=ease(seg(t,A('2b')+.3,A('2c')-.1));cam.fov=40;const p=V(lerp(-.6,.35,seg(t,A('2a')-.2,A('2b'))),2.4,12.3).lerp(V(-3.2,6.5,20.5),a).lerp(V(4.4,7.3,20),b);cam.position.copy(p);cam.lookAt(V(.15,1.5,0).lerp(V(.35,3.2,0),a))};
+sm.push([A('2a')-.2,A('2c')-.14,t=>{hk.visible=ct.visible=false;const w=seg(t,A('2a')-.2,A('2a')+.3);world(t,true);camM(t);st.draw(s,cam);
  if(w<1){const y=H*ease(w);x.save();x.beginPath();x.rect(0,y,W,H-y);x.clip();world(t,false);dg.visible=true;st.draw(s,cam);st.gray(.38);x.restore();x.fillStyle='#7df0ff';x.shadowColor='#7df0ff';x.shadowBlur=40;x.fillRect(0,y-5,W,10);x.shadowBlur=0}
  const top=3.72,k=ease(seg(t,A('2a')+.7,A('2a')+1.35)),f=1-seg(t,A('2b')+.1,A('2b')+.35);
  if(k>0&&f>0){x.globalAlpha=f;dim(cam,V(1.62,0,0),V(1.62,top,0),'165cm',{k,lab:pop(t,A('2a')+1.15),lx:-300,ly:-495,size:140});x.setLineDash([16,14]);x.lineWidth=5;x.strokeStyle='rgba(255,225,74,.85)';for(const y of[0,top*k]){const a=st.project(V(-1.5,y,0),cam),b=st.project(V(1.6,y,0),cam);x.beginPath();x.moveTo(...a);x.lineTo(...b);x.stroke()}x.setLineDash([]);x.globalAlpha=1}
- if(t>A('2b')){const u=seg(t,A('2b')+.15,A('3a')-.25);for(let i=0;i<14;i++){const d=i/13*DIM.body;if(i/13>u)continue;const p=ringAt(DIM.body-d);p.y+=3.4;const q=st.project(p,cam),r=34+8*Math.sin(t*8+i);x.strokeStyle='#ffe14a';x.lineWidth=5;x.strokeRect(q[0]-r,q[1]-r,2*r,2*r)}tag('対象：水の龍',510,360,pop(t,A('2b')+.1))}
+ if(t>A('2b')){const u=seg(t,A('2b')+.15,A('2c')-.25);for(let i=0;i<14;i++){const d=i/13*DIM.body;if(i/13>u)continue;const p=ringAt(DIM.body-d);p.y+=3.4;const q=st.project(p,cam),r=34+8*Math.sin(t*8+i);x.strokeStyle='#ffe14a';x.lineWidth=5;x.strokeRect(q[0]-r,q[1]-r,2*r,2*r)}tag('対象：水の龍',510,360,pop(t,A('2b')+.1))}
  hud(t,'身体測定',seg(t,A('2a')+.1,A('2a')+.3));st.vignette(.3);st.note('身長は公式設定。3Dの剣士は同じ165cmで作った独自モデル',1640,31);cap(t)}]);
+
+// ----- 2.5 止めた映像に線を引いて測る（数字は measurements.json の実測値。絵は独自の再現図） -----
+const FX=40,FY=280,FW=1000,FH=680,WPX=[115,103,83,102,130],WS=[5.72,4.95,2.35,1.4,.72];
+const pin=v=>{const q=v.clone().project(cam);return[FX+(q.x+1)/2*FW,FY+(1-q.y)/2*FH]};
+const poly=(P,k,c,w=9)=>{const n=P.length-1,m=n*clamp(k);if(m<=0)return;for(const [lw,col]of[[w+9,'rgba(4,10,28,.7)'],[w,c]]){x.lineWidth=lw;x.strokeStyle=col;x.lineCap=x.lineJoin='round';x.beginPath();x.moveTo(...P[0]);for(let i=1;i<=Math.floor(m);i++)x.lineTo(...P[i]);const j=Math.floor(m);if(j<n)x.lineTo(lerp(P[j][0],P[j+1][0],m-j),lerp(P[j][1],P[j+1][1],m-j));x.stroke()}};
+const row=(y,k,c,a,b)=>{if(k<=0)return;x.save();x.globalAlpha=clamp(k);x.translate((1-clamp(k))*-60,0);st.panel(60,y-46,960,92,16,'rgba(6,18,46,.88)',c,5);x.textBaseline='middle';x.textAlign='left';x.font='900 40px Noto';x.fillStyle=c;x.fillText(a,90,y+2);x.textAlign='right';x.font='400 46px Dela';x.fillStyle='#fff';x.fillText(b,990,y+2);x.restore()};
+const TA=A('2c')-.14,TB2=A('3a')-.18;
+sm.push([TA,TB2,t=>{hk.visible=ct.visible=false;const run=A('2c')+.75,T=Math.min(TF,TF-.75+(t-TA)*.85);const fz=t>=run;world(fz?TF:Math.min(T,TF-.02),false);
+ x.fillStyle='#0b1c42';x.fillRect(0,0,W,H);x.strokeStyle='rgba(110,200,255,.13)';x.lineWidth=2;for(let i=0;i<20;i++){x.beginPath();x.moveTo(i*60,0);x.lineTo(i*60,H);x.stroke()}for(let i=0;i<33;i++){x.beginPath();x.moveTo(0,i*60);x.lineTo(W,i*60);x.stroke()}
+ cam.fov=37;cam.position.set(.9,3.0,lerp(11.3,10.7,seg(t,run,TB2)));cam.lookAt(.35,2.35,0);cam.rotation.z=0;st.inset(s,cam,FX,FY,FW,FH,20);cam.updateMatrixWorld();
+ if(fz){x.save();x.beginPath();x.roundRect(FX,FY,FW,FH,20);x.clip();x.fillStyle='rgba(5,12,34,.34)';x.fillRect(FX,FY,FW,FH);const f=1-seg(t,run,run+.12);if(f>0){x.fillStyle=`rgba(255,255,255,${f})`;x.fillRect(FX,FY,FW,FH)}x.restore()}
+ st.panel(FX,FY,FW,FH,20,null,'#7df0ff',7);
+ // 再生バー
+ const by=FY+FH+34,pg=fz?.72:lerp(.6,.72,seg(t,TA,run));x.fillStyle='rgba(255,255,255,.25)';x.fillRect(FX+90,by-5,FW-100,10);x.fillStyle='#ff5a4d';x.fillRect(FX+90,by-5,(FW-100)*pg,10);x.beginPath();x.arc(FX+90+(FW-100)*pg,by,16,0,7);x.fill();x.fillStyle='#fff';if(fz){x.fillRect(FX+20,by-20,13,40);x.fillRect(FX+44,by-20,13,40)}else{x.beginPath();x.moveTo(FX+20,by-22);x.lineTo(FX+58,by);x.lineTo(FX+20,by+22);x.fill()}
+ if(fz&&t<A('2d')-.05){const k=pop(t,run);x.save();x.translate(540,FY+FH/2);x.scale(k,k);x.fillStyle='rgba(6,14,36,.72)';x.beginPath();x.arc(0,0,105,0,7);x.fill();x.fillStyle='#fff';x.fillRect(-42,-50,28,100);x.fillRect(14,-50,28,100);x.restore()}
+ // 黄: 頭〜ベルト
+ const hx=-.02,hz=1.0,hy=pin(V(hx,3.62,hz)),bl=pin(V(hx,1.42,hz)),ky=ease(seg(t,A('2d')+.05,A('2d')+.75));
+ if(ky>0){poly([hy,bl],ky,'#ffe14a',11);for(const [q,on]of[[hy,ky>0],[bl,ky>=1]])if(on)poly([[q[0]-34,q[1]],[q[0]+34,q[1]]],1,'#ffe14a',9);st.text('232px',hy[0]-95,hy[1]-52,{size:60,font:'Dela',weight:400,fill:'#ffe14a',scale:pop(t,A('2d')+.7)})}
+ // 桃: 頭, 水: 中心線, 白: 太さ
+ const te=A('2e')-.25,kp=pop(t,te),kc=ease(seg(t,te+.05,te+.95));
+ if(kc>0){const P=[];for(let i=0;i<=90;i++)P.push(pin(ringAt(DIM.body*(1-i/90))));poly(P,kc,'#49e6ff',7)}
+ if(kp>0){const c=pin(ringAt(DIM.body+DIM.head*.45)),w=88*kp,h=92*kp;x.lineWidth=8;x.strokeStyle='#ff8fc4';x.strokeRect(c[0]-w,c[1]-h,2*w,2*h)}
+ WS.forEach((e,i)=>{const a=te+.55+i*.24,k=pop(t,a,.2);if(k<=0)return;const p=ringAt(e*R),u=pin(V(p.x,p.y+DIM.a*1.25,p.z)),d=pin(V(p.x,p.y-DIM.a*1.25,p.z));poly([u,d],1,'#ffffff',10);for(const q of[u,d])poly([[q[0]-17,q[1]],[q[0]+17,q[1]]],1,'#ffffff',8);st.text(WPX[i]+'px',u[0],i===1?u[1]-34:d[1]+38,{size:42,font:'Dela',weight:400,fill:'#fff',scale:k})});
+ // 計算の手順
+ row(1082,seg(t,A('2d')+.7,A('2d')+.95),'#ffe14a','頭〜ベルト（身長の4割と仮定）','約66cm');
+ row(1186,seg(t,A('2d')+1.25,A('2d')+1.5),'#49e6ff','232px ÷ 66cm','1cm＝約3.5px');
+ row(1290,seg(t,te+1.8,te+2.05),'#ffffff','胴の太さ 5か所の平均','約107px');
+ x.font='900 46px Noto';hud(t,fz?'分析中':'再生中');st.vignette(.2);st.note('数字は実際の映像で測った値。絵は独自に描いた再現図',1640,31);cap(t,{y:1468})}]);
 
 // ----- 3 太さ・1周・まっすぐ -----
 const N3=400,curl=(u,t)=>{const ds=LEN/N3,P=[V(0,0,0)];let h=0,a=0,b=0;const k=(1-u)/R;for(let i=1;i<=N3;i++){const dist=i*ds;if(dist>DIM.tail)h+=k*ds;a+=Math.cos(h)*ds;b+=Math.sin(h)*ds;P.push(V(a,b,dist))}
