@@ -81,7 +81,7 @@ sm.push([A('3a')-.18,A('4a')-.12,t=>{hk.visible=ct.visible=false;const near=t<A(
   if(t<T3-.05){const w=ease(seg(t,A('3b')+.35,A('3b')+1.75));x.lineWidth=11;x.strokeStyle='#ffe14a';x.setLineDash([30,20]);x.beginPath();for(let i=0;i<=80*w;i++){const an2=i/80*Math.PI*2,q=st.project(V(Math.cos(an2)*(R+.75),.1,Math.sin(an2)*(R+.75)),cam);i?x.lineTo(...q):x.moveTo(...q)}x.stroke();x.setLineDash([]);tag('ぐるっと1周と仮定',510,400,pop(t,A('3b')+1.2),{size:58,c:'#ffe14a'})}
   if(t>T3+.8){const top=TOT,k=ease(seg(t,T3+.85,T3+1.35)),Xr=3.3;const g=n=>st.project(V(Xr,n*U,0),cam);x.strokeStyle='#ffe14a';x.lineWidth=6;x.beginPath();x.moveTo(...g(0));x.lineTo(...g(12.69*k));x.stroke();x.textAlign='left';x.textBaseline='middle';for(let m=0;m<=12;m++){if(m>12.69*k)break;const q=g(m);x.fillStyle='#ffe14a';x.fillRect(q[0],q[1]-3,m%5?22:40,6);x.fillStyle='#fff';x.font='900 34px Noto';x.fillText(m+'m',q[0]+(m%5?30:48),q[1])}const e=g(12.69*k);x.fillStyle='#ffe14a';x.fillRect(e[0]-24,e[1]-4,64,8);
    st.text('約13m',330,640,{size:180,font:'Dela',weight:400,fill:'#ffe14a',scale:pop(t,T3+1.25),max:560});dim(cam,V(-4.7,0,0),V(-4.7,3.7,0),'165cm',{lx:60,ly:-130,size:54,tick:14,lab:pop(t,T3+1.0)})}}
- hud(t,'身体測定');st.vignette(.3);st.note(near?'映像から独自に測った推定値':'公式設定ではなく、映像と仮定からの推定値',1640,31);cap(t,t>A('3c')-.05?{y:1130,cx:400,max:560}:{})}]);
+ hud(t,'身体測定');st.vignette(.3);st.note(near?'映像から独自に測った推定値':'公式設定ではなく、映像と仮定からの推定値',1640,31);cap(t,t>=A('3c')-.03?{y:1130,cx:400,max:560}:{})}]);
 
 // ----- 4 本物の水 → 660L -----
 const TK=st.scene({bg:'#cfeaf4',amb:.7,sun:2.6,sunPos:[4,9,7]});const s4=TK.s,c4=TK.cam;s4.add(plane('#d7e3e8'));{const w=new THREE.Mesh(new THREE.PlaneGeometry(80,50),K.mat('#bfe0ea',{roughness:.95}));w.position.set(0,24,-6);s4.add(w)}
