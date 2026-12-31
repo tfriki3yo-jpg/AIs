@@ -111,6 +111,8 @@ export function mozart(){const red=mat('#b3222f',{roughness:.6}),gold=mat('#e8b5
   g.head.add(w);g.wig=w;g.face.brows.forEach(b=>b.children?0:0);
   const b=g.body;for(const s of[-1,1]){const l=B(.06,.95,.05,gold,s*.17,.42,.555,.02);l.rotation.x=-.13;l.rotation.z=s*-.06;b.add(l)}for(let i=0;i<4;i++)b.add(S(.045,gold,.28,.2+i*.18,.53-i*.035),S(.045,gold,-.28,.2+i*.18,.53-i*.035));
   for(let i=0;i<4;i++)b.add(S(.15-.012*i,wh,0,.98-i*.13,.36+.05*i,1.25-.12*i,.62,.6)); // えり飾り
+  // 胸の名札
+  const nt=label(620,230,(x,w,h)=>{x.fillStyle='#fff';x.beginPath();x.roundRect(6,6,w-12,h-12,34);x.fill();x.fillStyle='#e0322f';x.beginPath();x.roundRect(6,6,w-12,56,[34,34,0,0]);x.fill();x.strokeStyle='#15101f';x.lineWidth=9;x.beginPath();x.roundRect(6,6,w-12,h-12,34);x.stroke();x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.font='900 36px Noto';x.fillText('な ま え',w/2,37);x.fillStyle='#15101f';x.font='400 92px Dela';x.fillText('モーツァルト',w/2,146,w-50)},{k:.00168});nt.position.set(0,.82,.65);nt.rotation.x=-.13;nt.rotation.z=.03;b.add(nt);g.nameTag=nt;
   for(const a of[g.L,g.R])a.elbow.add(Y(.2,.18,.09,gold,0,-.29,0),Y(.21,.24,.12,wh,0,-.37,0));
   for(const l of g.legs){l.foot.visible=false;l.knee.add(S(.23,blk,0,-.5,.12,.85,.65,1.45),B(.16,.1,.05,gold,0,-.42,.38,.02))}
   return g}
