@@ -1,7 +1,7 @@
 # SC-062 の音。曲は assets/bgm.wav(添付 SC062_Giggle.wav)を0秒から等速で使う。数字の場面を延ばした分、笑い声のない1小節(2秒)だけくり返し、「誰？」で止める
 CUT=28.47
-LOUD=();HOT=(0,0);LOFI=None;BGD=.33;END=Z('7c')+.12
-VG={'6a':1.15,'6b':1.1,'7a':1.0,'7b':.62,'7c':1.25}
+LOUD=();HOT=(0,0);LOFI=None;BGD=.33;END=Z('8')-.06
+VG={'6a':1.15,'6b':1.1,'7a':1.0,'7b':.62,'7c':1.25,'8':1.7}
 def extend():
     r,w=wavfile.read(f'{ep}/assets/bgm.wav');w=resample_poly(w/32768.,160,147,axis=0);o=np.zeros((N,2));x=int(.012*SR)
     for src,dst,ln in((0,0,24.47),(16.47,24.47,8),(16.47,32.47,8),(16.47,40.47,8),(24.47,48.47,6)): # 8秒のまとまりを3回くり返して延ばす
@@ -40,3 +40,4 @@ def cues():
     # 庭のごく小さな生活音(風と鳥)。雑草がしゃべる前に消える
     g0=A('7a')-.6;g1=A('7b')-.75;d=g1-g0;t=T(d);put(filt(rng.standard_normal(len(t)),'bandpass',[200,900])*np.minimum(t/.3,1)*np.minimum((d-t)/.3,1),g0,.018)
     for u,f in((.15,3300),(.3,3700),(3.75,3500)):put(sweep(f,f*1.25,.09,8),g0+u,.022)
+    put(leaves(.25),Z('7c')+.1,.2);sfx('drop',Z('7c')+.2,.3);sfx('thud',Z('7c')+.22,.3) # スポッと抜ける

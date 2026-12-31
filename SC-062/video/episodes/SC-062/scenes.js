@@ -14,7 +14,7 @@ const plane=(c,w=80,h=80,o={})=>{const f=new THREE.Mesh(new THREE.PlaneGeometry(
 const wall=(s,c,z,w=60,h=40)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),K.mat(c,{roughness:.95}));m.position.set(0,h/2,z);m.receiveShadow=true;s.add(m)};
 const big=(s,y,o={})=>st.text(s,540,y,{size:150,font:'Dela',weight:400,fill:'#ffe14a',max:920,...o});
 const fade=(k,c='0,0,0')=>{if(k>0){x.fillStyle=`rgba(${c},${k})`;x.fillRect(0,0,W,H)}};
-const T2=5.95,T2d=A('2d')-.2,T3=A('3z')-.1,T3b=A('3c')-.25,TMAP=A('3d')-.2,TGL=A('3b')-.2,TY=A('4y')-.3,T4=A('4t')-.5,T5=A('5')-.12,T7=A('7a')-.6,T7b=A('7b')-.95,T7c=A('7c')-.65,END=Z('7c')+.12;
+const T2=5.95,T2d=A('2d')-.2,T3=A('3z')-.1,T3b=A('3c')-.25,TMAP=A('3d')-.2,TGL=A('3b')-.2,TY=A('4y')-.3,T4=A('4t')-.5,T5=A('5')-.12,T7=A('7a')-.6,T7b=A('7b')-.95,T7c=A('7c')-.65,TP=Z('7c')+.12,END=Z('8')-.06;
 
 // ===== 分析画面の共通部品 =====
 const FX=40,FY=280,FW=1000,FH=680;
@@ -138,8 +138,21 @@ const R1=1040,R2=1146,R3=1252,on=(t,a)=>seg(t,a,a+.25);
    cam.fov=38;const z=ease(seg(t,A('7a')+1.8,T7b));cam.position.set(lerp(.2,.35,z),lerp(3.5,2.8,z),lerp(13.8,12.2,z));cam.lookAt(lerp(-.1,.25,z),lerp(1.95,1.1,z),0)}
   else{const g=ease(seg(t,T7b,A('7b')-.08)),st1=ease(seg(t,A('7b')+.0,A('7b')+.16));hd.visible=true;o.visible=false;c.visible=false;hd.scale.setScalar(.8);hd.position.set(lerp(2.6,1.32,g)+.05*st1,lerp(1.6,.62,g),1.95);hd.rotation.set(0,0,lerp(-.1,.05,g));const hn=outBack(seg(t,A('7b')-.02,A('7b')+.22));wd.pose(t,clamp(hn,0,1.2),st1*.6);cam.fov=30;const z=seg(t,T7b,T7c);cam.position.set(.75,1.35,6.9-.35*z);cam.lookAt(.8,.62,1.75)}
   if(!close)cam.lookAt(cam.position.x-.25,lerp(2.3,1.4,ease(seg(t,A('7a')+1.8,T7b))),0);st.draw(s,cam);st.vignette(close?.25:.12);if(t<T7+.12)fade(1-seg(t,T7,T7+.12),'255,255,255');if(t>=A('7b')-.03&&close)st.text('……待って。',400,440,{size:74,fill:SP.weed,scale:.86+.14*pop(t,A('7b')-.03,.16),max:560});cap(t,{skip:['7b'],y:400})}]);
- // 真顔の寄り → 暗転
- sm.push([T7c,1e9,t=>{if(t>END){x.fillStyle='#000';x.fillRect(0,0,W,H);return}squat(t);o.visible=true;hd.visible=false;wf.visible=false;c.visible=true;c.position.set(1.15,0,-.5);c.scale.setScalar(.95);c.rotation.y=.1;c.pose(t,{});c.head.rotation.x=-.05;o.rotation.y=.12;o.body.rotation.set(.1,0,0);o.head.rotation.set(.06,0,0);o.R.rotation.set(-1.1,0,.1);o.L.rotation.set(-.8,0,-.15);o.face.set({open:.55*st.amp('ore',t),mood:0,blink:0,wide:.8});wd.position.set(-1.0,0,2.3);wd.pose(t,1,.4);cam.fov=30;cam.position.set(-.1,2.2,8.6);cam.lookAt(-.1,1.85,.4);st.draw(s,cam);st.vignette(.2);cap(t)}])}
+ // 引っこ抜かれて叫ぶ雑草（根に顔がある）
+ const sc=N.weed(1.0),rt=new THREE.Group(),rm=K.mat('#e6c48f',{roughness:.8}),kk=new THREE.MeshBasicMaterial({color:'#1d1210'});rt.add(K.sphere(.34,rm,0,-.36,0,1,1.25,.9),K.capsule(.1,.3,rm,-.16,-.86,0,0,0,-.25),K.capsule(.1,.3,rm,.16,-.86,0,0,0,.25));const am=[-1,1].map(q=>{const h=new THREE.Group();h.position.set(q*.28,-.35,0);h.add(K.capsule(.06,.3,rm,q*.17,.0,0,0,0,q*1.57));rt.add(h);return h});
+ const mth=K.sphere(.13,kk,0,-.47,.27,1,1.2,.35),tg=K.sphere(.07,K.mat('#ff7a7a'),0,-.55,.305,1,.6,.3);rt.add(mth,tg);for(const q of[-1,1]){rt.add(K.sphere(.085,K.mat('#fff',{roughness:.3}),q*.13,-.22,.26,1,1.15,.5),K.sphere(.034,kk,q*.13,-.22,.305,1,1,.5));const br=K.capsule(.016,.1,kk,q*.14,-.09,.27,0,0,q*.95);rt.add(br)}
+ const pull=K.group(sc,rt);pull.visible=false;s.add(pull);const dirt=N.flock(new THREE.IcosahedronGeometry(.06,0).toNonIndexed(),40,{vertexColors:false,color:'#7a5233'});s.add(dirt);const hole=K.sphere(.3,K.mat('#6b4527',{roughness:1}),0,-.04,0,1.3,.3,1);hole.visible=false;s.add(hole);
+ const hp=new THREE.Vector3();
+ sm.push([TP,END,t=>{const u=seg(t,TP,A('8')+.12),e=outBack(u),am8=st.amp('weed',t),sh=t>A('8')?1:0;squat(t);hd.visible=wf.visible=wd.visible=false;o.visible=c.visible=true;o.rotation.y=.12;o.body.rotation.set(.1,0,0);o.head.rotation.set(.04,-.32*ease(u),0);o.face.set({open:.02,mood:0,blink:0,wide:.8});
+  o.R.rotation.set(-1.1,0,.1);o.L.rotation.set(lerp(-.75,-1.75,e),0,lerp(-.15,-.55,e));o.L.elbow.rotation.set(-.35,0,0);o.updateMatrixWorld(true);o.L.elbow.localToWorld(hp.set(0,-.52,.05));
+  pull.visible=true;pull.position.copy(hp);pull.position.z+=.16;pull.position.y-=.12;pull.scale.setScalar(1.12);pull.rotation.set(0,.12,sh*.09*Math.sin(t*47)+.05*Math.sin(t*13));sc.pose(t*4,1,0);sc.scale.setScalar(.8);am.forEach((h,i)=>h.rotation.z=(i?1:-1)*(.55+.55*Math.sin(t*38+i*2)));const op=sh*(.7+.7*am8);mth.scale.set(1.05+.25*op,.35+1.15*op,.35);tg.visible=op>.3;
+  hole.visible=true;hole.position.set(-1.0,-.02,2.0);for(let i=0;i<40;i++){const a=hash(i)*6.283,v=1.2+2.2*hash(i+9),q=t-TP-.1*hash(i+3);dirt.put(i,-1.0+Math.cos(a)*v*.5*q,q>0?.1+(3+2.5*hash(i+5))*q-6.5*q*q:-1,2.0+Math.sin(a)*v*.4*q,q>0?.6+hash(i+2):0,q*9,q*7)}dirt.done();
+  c.scale.setScalar(.95);c.position.set(1.2,.55*Math.sin(Math.PI*seg(t,A('8')+.05,A('8')+.4)),-.4);c.rotation.y=-.35;c.pose(t,{});c.head.rotation.x=-.1;
+  const z=seg(t,TP,END),jx=sh*.03*Math.sin(t*71),jy=sh*.03*Math.sin(t*59);cam.fov=30;cam.position.set(-.5+jx,2.1+jy,9.6-.5*z);cam.lookAt(-.5+jx,1.8+jy,.4);st.draw(s,cam);st.vignette(.2);
+  if(t>=A('8')){const k=pop(t,A('8'),.14);st.text('ぎゃああああ！！',540+10*Math.sin(t*61),300+10*Math.sin(t*53),{size:128,font:'Dela',weight:400,fill:SP.weed,scale:k*(1+.05*Math.sin(t*40)),rot:-.05+.02*Math.sin(t*45),max:880})}}]);
+ // 真顔の寄り → 引っこ抜く → 暗転
+ sm.push([T7c,TP,t=>{squat(t);o.visible=true;hd.visible=false;wf.visible=false;c.visible=true;c.position.set(1.15,0,-.5);c.scale.setScalar(.95);c.rotation.y=.1;c.pose(t,{});c.head.rotation.x=-.05;o.rotation.y=.12;o.body.rotation.set(.1,0,0);o.head.rotation.set(.06,0,0);o.R.rotation.set(-1.1,0,.1);o.L.rotation.set(-.8,0,-.15);o.face.set({open:.55*st.amp('ore',t),mood:0,blink:0,wide:.8});wd.position.set(-1.0,0,2.3);wd.pose(t,1,.4);cam.fov=30;cam.position.set(-.1,2.2,8.6);cam.lookAt(-.1,1.85,.4);st.draw(s,cam);st.vignette(.2);cap(t)}])}
 
+sm.push([END,1e9,()=>{x.fillStyle='#000';x.fillRect(0,0,W,H)}]);
 return t=>{const e=sm.find(q=>t>=q[0]&&t<q[1])||sm.at(-1);x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.clearRect(0,0,W,H);e[2](t);return st.cv.toDataURL('image/jpeg',.95).split(',')[1]}
 }
