@@ -14,7 +14,7 @@ const plane=(c,w=80,h=80,o={})=>{const f=new THREE.Mesh(new THREE.PlaneGeometry(
 const wall=(s,c,z,w=60,h=40)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),K.mat(c,{roughness:.95}));m.position.set(0,h/2,z);m.receiveShadow=true;s.add(m)};
 const big=(s,y,o={})=>st.text(s,540,y,{size:150,font:'Dela',weight:400,fill:'#ffe14a',max:920,...o});
 const fade=(k,c='0,0,0')=>{if(k>0){x.fillStyle=`rgba(${c},${k})`;x.fillRect(0,0,W,H)}};
-const T2=5.95,T3=A('3a')-1.75,T3b=A('3b')-.15,T4=A('4a')-1.15,T5=A('5')-.12,T7=A('7a')-.6,T7b=A('7b')-.95,T7c=A('7c')-.65,END=Z('7c')+.12;
+const T2=5.95,T3=A('3z')-.1,T3b=A('3b')-.15,T4=A('4a')-.72,T5=A('5')-.12,T7=A('7a')-.6,T7b=A('7b')-.95,T7c=A('7c')-.65,END=Z('7c')+.12;
 
 // ===== 1 部屋の観葉植物 =====
 {const {s,cam}=st.scene({bg:'#ffe9b8',amb:.7,sun:2.9,sunPos:[-5,8,7]});s.add(plane('#d9a066'));wall(s,'#ffe3a6',-3.4);s.add(K.box(40,.35,.1,K.mat('#fff6dd'),0,.17,-3.35,.02));
@@ -56,8 +56,8 @@ const T2=5.95,T3=A('3a')-1.75,T3b=A('3b')-.15,T4=A('4a')-1.15,T5=A('5')-.12,T7=A
    big1.position.set(1.35,0,-.1);const tk=t<A('3a')-.1&&t>T3+.35?1:0;big1.rotation.set(0,.4,.02*Math.sin(t*2)+.035*tk*Math.sin(t*22));c.position.set(.15,0,1.4);c.rotation.y=.75;c.pose(t,{});c.head.rotation.x=-.3;
    cam.fov=36;cam.position.set(0,lerp(3.0,60,up),lerp(12.6,46,up));cam.lookAt(0,lerp(1.75,0,up),lerp(0,-14,up));st.draw(s,cam);
    const f=1-seg(t,T3b-.55,T3b-.3);if(f>0&&t>A('3a')+.05){x.globalAlpha=f;st.text('元人間 1人',285,330,{size:80,font:'Dela',weight:400,fill:'#fff',scale:pop(t,A('3a')+1.35),max:400});st.text('木 1本',790,330,{size:80,font:'Dela',weight:400,fill:'#fff',scale:pop(t,A('3a')+.25),max:400});st.text('＝',540,330,{size:100,font:'Dela',weight:400,fill:'#ffe14a',scale:pop(t,A('3a')+1.6)});x.globalAlpha=1}
-   st.vignette(.12);fade(seg(t,TG-.12,TG),'255,255,255');if(t<A('3a')+3.4)st.note('「1本＝1人」は、この動画だけの仮定',1610,32)}
-  else{const e=outCubic(seg(t,TG,TG+1.2));E.rotation.set(.35,-2.35+(t-TG)*.42,0);E.scale.setScalar(lerp(2.4,1,e));G.cam.fov=36;G.cam.position.set(0,.2,17.5);G.cam.lookAt(0,-.25,0);st.draw(G.s,G.cam);st.vignette(.25);fade(1-seg(t,TG,TG+.15),'255,255,255');big('約3兆本',330,{size:200,scale:pop(t,A('3b')+1.35)});if(t>A('3b')+.5){st.note('2015年の推定。幹の太さ10cm超の木',470,34)}if(t>A('3b')+1.7)st.note('※草は数えていません',1600,38)}cap(t)}])}
+   st.vignette(.12);fade(seg(t,TG-.12,TG),'255,255,255');if(t<A('3a')-.05){const k=pop(t,T3+.12);x.save();x.translate(540,310);x.scale(k,k);st.panel(-400,-85,800,170,24,'#23407a','#ffffff',8);x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.font='400 84px Dela';x.fillText('今の現実の世界',0,4,740);x.restore()}if(t>A('3a')&&t<A('3a')+3.4)st.note('「1本＝1人」は、この動画だけの仮定',1610,32)}
+  else{const e=outCubic(seg(t,TG,TG+1.2));E.rotation.set(.35,-2.35+(t-TG)*.42,0);E.scale.setScalar(lerp(2.4,1,e));G.cam.fov=36;G.cam.position.set(0,.2,17.5);G.cam.lookAt(0,-.25,0);st.draw(G.s,G.cam);st.vignette(.25);fade(1-seg(t,TG,TG+.15),'255,255,255');big('約3兆本',330,{size:200,scale:pop(t,A('3b')+1.35)});if(t>A('3b')+.5){st.note('実際の地球の木（2015年の推定、幹の太さ10cm超）',470,34)}if(t>A('3b')+1.7)st.note('※草は数えていません',1600,38)}cap(t)}])}
 
 // ===== 4 人 vs 木（木26本に人1人の比で並べる） =====
 {const {s,cam}=st.scene({bg:'#a9e3f5',amb:.75,sun:2.7,sunPos:[5,14,9]});const gr=plane('#8ed36f',300,300);s.add(gr);s.fog=new THREE.Fog('#a9e3f5',60,140);s.sun.shadow.camera.left=s.sun.shadow.camera.bottom=-26;s.sun.shadow.camera.right=s.sun.shadow.camera.top=26;s.sun.shadow.camera.far=70;s.sun.shadow.camera.updateProjectionMatrix();s.sun.position.set(12,30,18);
