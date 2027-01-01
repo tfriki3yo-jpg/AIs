@@ -1,0 +1,10 @@
+node_modules/
+out/
+*.wav
+*.mp4
+assets/
+*.flac
+*.mp3
+*.m4a
+*.mov
+*.webm
