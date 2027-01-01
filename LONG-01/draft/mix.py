@@ -1,13 +1,17 @@
-# 下書き用の音。 python mix.py <出力フォルダ> <ChatGPT素材のフォルダ>  （素材の音は仮。本番で差し替える）
+# 下書き用の音。 python mix.py <出力フォルダ> <ChatGPTの初期素材(Shieldなど)> <ChatGPTの納品(LONG-01/audio/materials)>
 import sys,json,numpy as np,soundfile as sf
 from scipy.signal import butter,sosfilt
-O,BS=sys.argv[1:3];tl=json.load(open(O+'/timeline.json'));sr=48000;N=int(tl['dur']*sr);r=np.random.default_rng(3);LN=tl['lines']
+O,BS,MA=sys.argv[1:4];tl=json.load(open(O+'/timeline.json'));sr=48000;N=int(tl['dur']*sr);r=np.random.default_rng(3);LN=tl['lines']
 F=lambda x,a,b=None:sosfilt(butter(2,[a,b] if b else a,'band' if b else 'low',fs=sr,output='sos'),x,axis=0)
 T=lambda d:np.arange(int(d*sr))/sr
 tone=lambda f,d,dec=6,h=(1,):sum(g*np.sin(2*np.pi*f*(i+1)*T(d)) for i,g in enumerate(h))*np.exp(-dec*T(d))*np.minimum(T(d)/.004,1)
 nz=lambda d,a,b,dec,at=.003:F(r.standard_normal(len(T(d))),a,b)*np.exp(-dec*T(d))*np.minimum(T(d)/at,1)
 def sw(a,b,d,dec):t=T(d);return np.sin(2*np.pi*np.cumsum(a*(b/a)**(t/d))/sr)*np.exp(-dec*t)
 def ld(f):return sf.read(f'{BS}/{f}.wav')[0]
+def ma(f):return sf.read(f'{MA}/{f}.wav')[0]
+# 盾が割れる音（ChatGPT作）: 1〜5を続けて重ねずに使い、最後に割れる1枚だけ Final
+BR=[ma(f'Barrier/Barrier_0{i}') for i in range(1,6)];BF=ma('Barrier/Barrier_Final');OR=[1,4,2,5,3,2,1,5,4,3,5,1,3,2,4,2,3,1,4,5];NL=86;LAST=next(i for i in range(NL,0,-1) if tl['stack'][-1][0]>(i+.5)*.1-.037)
+BW=ma('V5/Blower');EC=[ma(f'A7/Egg_Crack_{i}') for i in(1,2,3,4)]
 fx=np.zeros((N,2));mu=np.zeros((N,2));vo=np.zeros(N)
 def add(b,x,t,g=1.,nm=True):
     i=int(t*sr);x=x if x.ndim==2 else np.stack([x,x],1)
@@ -18,32 +22,30 @@ wind=lambda d,a=200,b=1600:F(r.standard_normal(len(T(d))),a,b)*np.minimum(T(d)/.
 shot=sw(95,60,.6,12)+nz(.6,350,5000,28)*1.2
 E=dict(clack=lambda:nz(.08,900,6000,55),pop=lambda:sw(320,1100,.09,18),ding=lambda:tone(1318,.9,5,(1,.4,.2)),thud=lambda:sw(150,45,.35,9)+nz(.35,80,900,30)*.3,hit=lambda:sw(90,42,1.4,3)+nz(1.4,300,4000,14)*.8+tone(1046,1.4,3,(.2,.1,.1)),
  shot=lambda:shot,egg=lambda:np.concatenate([nz(.05,1500,9000,40),nz(.06,900,7000,45)*.7,nz(.35,300,3500,14)*.5]),blackout=lambda:np.concatenate([nz(.06,200,7000,30)*1.5,sw(220,28,1.1,2.2)*.6]),tick=lambda:np.concatenate([nz(.09,2500,9000,90)]*5),brass=lambda:sum(tone(f,.9,3,(1,.6,.45,.3,.2)) for f in(261.6,329.6,392,523.3)),win=lambda:np.concatenate([sum(tone(f*k,.16 if j<2 else .9,3,(1,.6,.4,.2)) for f in(261.6,329.6,392)) for j,k in enumerate((1,1.122,1.335))]),
- panel=lambda:tone(1180,.5,9,(1,0,.4)),whoosh=lambda:nz(.35,500,5000,5,.12),paw=lambda:np.concatenate([np.zeros(int(.2*sr)),sw(190,90,.12,30)+nz(.12,150,900,45)*.5]),sizzle=lambda:F(r.standard_normal(int(2.2*sr)),3000,11000)*np.minimum(T(2.2)/.3,1)*(.7+.3*np.sin(2*np.pi*3*T(2.2))),hush=lambda:wind(1.3,120,500),lights=lambda:sum(np.pad(tone(700+9*i,.25,16,(1,0,.3)),(int((.3+i*.043)*sr),int((77-i)*.043*sr)))[:int(3.6*sr)] for i in range(77)),fling=lambda:np.concatenate([nz(.9,150,3000,2.2,.02)]),frontstop=lambda:np.concatenate([np.zeros(int(.75*sr)),wind(2.85,200,2600)]))
-def brk(ve,i=0):
-    # 盾が割れる音1枚ぶん（パリン）。ve=速さの割合
-    f0=1500+900*ve+120*(i%5);return nz(.35,2200,12000,16)*.8+tone(f0,.35,11,(.5,.0,.35))+tone(f0*1.47,.35,14,(.3,))+np.pad(sw(160,60,.18,18)*.9,(0,len(T(.35))-len(T(.18))))
+ panel=lambda:tone(1180,.5,9,(1,0,.4)),whoosh=lambda:nz(.35,500,5000,5,.12),paw=lambda:np.concatenate([np.zeros(int(.2*sr)),sw(190,90,.12,30)+nz(.12,150,900,45)*.5]),sizzle=lambda:F(r.standard_normal(int(2.2*sr)),3000,11000)*np.minimum(T(2.2)/.3,1)*(.7+.3*np.sin(2*np.pi*3*T(2.2))),hush=lambda:wind(1.3,120,500),lights=lambda:sum(np.pad(tone(700+9*i,.25,16,(1,0,.3)),(int((.3+i*.038)*sr),int((86-i)*.038*sr)))[:int(3.6*sr)] for i in range(86)),fling=lambda:np.concatenate([nz(.9,150,3000,2.2,.02)]),frontstop=lambda:np.concatenate([np.zeros(int(.75*sr)),wind(2.85,200,2600)]))
+def brk(ve,i=0):return BR[OR[i%20]-1][:,0]
 def bz(d,s=0):
     # プラズマのビビビ: 低いうなりを細かく切って、パチパチを足す
     t=T(d);q=np.sign(np.sin(2*np.pi*(118+14*np.sin(2*np.pi*9*t))*t+s));g=(np.sin(2*np.pi*27*t)>-.25)*1.;n=r.standard_normal(len(t))*(r.random(len(t))>.985)
     return F(q*g*.5+n*1.6,300,6500)*np.exp(-t*3.2/d*.9)*np.minimum(t/.004,1)
-E.update(air=lambda:np.ones(9)*1e-3,zap=lambda:bz(.75),brk=lambda:brk(.4),brkzap=lambda:np.pad(brk(.4)/np.abs(brk(.4)).max(),(0,len(T(.75))-len(T(.35))))+.45*(lambda b:b/np.abs(b).max())(bz(.75)),boom=lambda:sum(np.pad(sw(70,42,.5,7),(int(sr/1.9)*k,int(sr/1.9)*(7-k))) for k in range(8)))
-G=dict(air=0,zap=.26,brk=.5,brkzap=.55,boom=.3,lights=.2,fling=.6,frontstop=.3,hit=.5,shot=.55,egg=.5,blackout=.5,win=.22,brass=.25,paw=.28,sizzle=.10,hush=.06,thud=.4,panel=.2,ding=.16,tick=.12)
+E.update(air=lambda:np.ones(9)*1e-3,zap=lambda:bz(.75),brk=lambda:brk(.4),blower=lambda:BW*np.minimum(np.arange(len(BW))/sr/.15,1)[:,None]*np.minimum((len(BW)-np.arange(len(BW)))/sr/.6,1)[:,None],brkzap=lambda:(lambda b:np.pad(b/np.abs(b).max(),(0,len(T(.75))-len(b))))(brk(.4))+.45*(lambda b:b/np.abs(b).max())(bz(.75)),boom=lambda:sum(np.pad(sw(70,42,.5,7),(int(sr/1.9)*k,int(sr/1.9)*(7-k))) for k in range(8)))
+G=dict(air=0,blower=.22,zap=.26,brk=.5,brkzap=.55,boom=.3,lights=.17,fling=.6,frontstop=.3,hit=.5,shot=.55,egg=.5,blackout=.5,win=.22,brass=.25,paw=.28,sizzle=.10,hush=.06,thud=.4,panel=.2,ding=.16,tick=.12)
 for l in LN:
     if not l['fx']:continue
     if l['fx'].startswith('stack:'):
         # 盾が割れる音: 球が1枚ずつ通る時刻に、弱くなるほど低く大きく間をあけて鳴らす
-        A_,B_,D_=map(float,l['fx'].split(':')[1:]);P=tl['stack'];add(fx,wind(D_,90,700),l['at'],.22)
-        for i in range(77):
-            j=next((j for j,p in enumerate(P) if p[0]>=(i+.5)*.1),None)
+        A_,B_,D_=map(float,l['fx'].split(':')[1:]);P=tl['stack'];add(fx,wind(D_,90,700),l['at'],.15);add(fx,np.tile(BW,(2,1))[:int(D_*sr)]*np.minimum(np.arange(int(D_*sr))/sr/.2,1)[:,None]*np.minimum((int(D_*sr)-np.arange(int(D_*sr)))/sr/.2,1)[:,None],l['at'],.10 if l['v'][1]['s'] in 'ABCD' else 0)
+        for i in range(NL):
+            j=next((j for j,p in enumerate(P) if p[0]>=(i+.5)*.1-.037),None)
             if j is None or not A_<=j*5e-4<=B_:continue
-            tt=l['at']+(j*5e-4-A_)/(B_-A_)*D_;ve=P[j][1]/40;g=.30-.10*ve
-            add(fx,brk(ve,i),tt,g);add(fx,bz(.9 if B_-A_<.008 else .22,i),tt+.01,.12 if B_-A_<.008 else .075)
-            if i==75:add(fx,sw(80,38,1.6,2.5),tt+.25,.5)
+            tt=l['at']+(j*5e-4-A_)/(B_-A_)*D_;ve=P[j][1]/40;g=1.75-.65*ve
+            add(fx,BF if i==LAST else BR[OR[i%20]-1],tt,1.15 if i==LAST else g,nm=False);add(fx,bz(.9 if B_-A_<.008 else .22,i),tt+.01,.12 if B_-A_<.008 else .075)
+            if i==LAST:add(fx,sw(80,38,1.6,2.5),tt+.25,.5)
         continue
     if l['fx'].startswith('egghit:'):
         # 球が卵に当たる: ふわっと近づく風 → ゴッ、グシャ（超スローなので低く長め）
         q=l['at']+float(l['fx'][7:]);d=l['end']-l['at'];add(fx,wind(d,120,900),l['at'],.12)
-        add(fx,sw(170,52,.5,8)+nz(.5,100,900,16)*.5,q,.5);add(fx,sum(np.pad(nz(.09,1200,8500,38)*(1-.1*j),(int(.055*j*sr),int(.055*(7-j)*sr))) for j in range(8)),q+.01,.5);add(fx,nz(1.1,250,2200,3.2,.05),q+.12,.22)
+        add(fx,sw(170,60,.4,10),q,.35);EI=globals().get('EI',-1)+1;add(fx,EC[EI%4],q,.5)
         continue
     n,_,o=l['fx'].partition('@');a=l['at'];t=a+float(o or 0);d=l['end']-a
     if l['v'][0]=='plasma' and l['v'][1]['k']==2:add(fx,wind(d+.5,150,1400),a-.3,.2)

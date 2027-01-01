@@ -1,10 +1,9 @@
-# 盾77枚（LED式）と、球が卵に当たる写実CGの全コマ（第5稿で使った設定）。作業フォルダで実行する。4コアで約2時間
-# できたコマは飛ばすので、止まっても同じコマンドで続きから描ける
-# barrier.py の L（作業フォルダ）と、盾の時刻を読む stack.json（tts.py の stack() の結果）の場所を、先に自分の環境に合わせる
+# 盾86枚（ブロワ516台・LED）、冒頭の魔法（M・N）、卵が割れるCG（H）の全コマ。第7稿の設定。作業フォルダで実行。4コアで約2時間
+# できたコマは飛ばすので、止まっても同じコマンドで続きから描ける。barrier.py の L と stack.json（tts.py の stack() の結果）の場所を先に合わせる
 # egghit.py は scene.py が作る lab.blend と shot.py を使う
-P=${P:-../bl/bin/python}; export TBM=24 OUT=${OUT:-bar5}; mkdir -p bar2 $OUT
-$P -W ignore egghit.py 0 84 1 960 10 bar2/H
-r(){ $P -W ignore barrier.py $1 0 $2 $3 960 6; }
-r A 100 2; r D 110 2; r C 84 2; r B 84 2; r E 96 6; r G 84 2; r F 130 2
-for a in "A 1 100" "C 1 84" "D 1 110" "B 1 84"; do $P -W ignore barrier.py $a 2 960 6; done
-for s in A B C D E F G; do $P bdev.py "$OUT/$s*.exr" & done; $P bdev.py 'bar2/H*.exr' & wait; cp bar2/H*.jpg $OUT/   # 現像して .jpg にする
+P=${P:-../bl/bin/python}; export TBM=24 OUT=${OUT:-bar7}; mkdir -p $OUT
+r(){ n=$1; a=$2; b=$3; s=$4; $P -W ignore barrier.py $n $a $b $s 960 6; }
+(r M 0 50 1; r D 0 110 2; r C 0 84 2; r D 1 110 2; r C 1 84 2) & 
+(r N 0 50 1; r E 0 96 6; r G 0 84 2; r A 0 100 2; r A 1 100 2) &
+($P -W ignore egghit.py 0 84 1 960 10 $OUT/H; r B 0 84 2; r B 1 84 2) & wait
+for s in A B C D E G H M N; do $P bdev.py "$OUT/$s*.exr" & done; wait   # 現像して .jpg にする

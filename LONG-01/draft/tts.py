@@ -4,7 +4,7 @@ from scipy.io import wavfile
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from script import L
 out=sys.argv[1];os.makedirs(out+'/voice',exist_ok=True);B='http://localhost:50021'
-VO=dict(o=(11,1.2,0.,1.35),w=(16,1.1,0.,.8),n=(8,1.18,.02,1.3))
+VO=dict(o=(11,1.2,0.,1.35),w=(16,1.32,0.,.85),n=(8,1.18,.02,1.3))
 def post(p,d=None):return U.urlopen(U.Request(B+p,data=json.dumps(d).encode() if d is not None else b'',headers={'Content-Type':'application/json'})).read()
 def voice(a):
     i,l=a
@@ -12,7 +12,7 @@ def voice(a):
     id_,sp,pi,it=VO[l[0]];k=l[6];key=json.dumps([l[0],l[2],k.get('soft'),k.get('big'),VO[l[0]]],ensure_ascii=False);f=f'{out}/voice/{i}'
     if os.path.exists(f+'.key') and open(f+'.key').read()==key:sr,w=wavfile.read(f+'.wav');return w,'(同じ)'
     q=json.loads(post(f'/audio_query?speaker={id_}&text='+P.quote(l[2])))
-    if k.get('soft'):sp,it=1.06,.85
+    if k.get('soft'):sp,it=1.18 if l[0]=='w' else 1.06,.85
     if k.get('big'):it=1.7
     q.update(speedScale=sp,pitchScale=pi,intonationScale=it,prePhonemeLength=.02,postPhonemeLength=.03,outputSamplingRate=48000,outputStereo=False,pauseLengthScale=.65)
     sr,w=wavfile.read(io.BytesIO(post(f'/synthesis?speaker={id_}',q)));w=w.astype(np.float32)/32768;wavfile.write(f'{out}/voice/{i}.wav',sr,w);open(f+'.key','w').write(key);return w,q['kana']
@@ -25,11 +25,16 @@ for i,(l,r) in enumerate(zip(L,R)):
         w,k=r;t+=l[3];h=4000;env=[float(np.sqrt(np.mean(w[j:j+h]**2))) for j in range(0,len(w),h)];m=max(env);e.update(cap=l[1],t0=round(t,3),t1=round(t+len(w)/48000,3),env=[round(x/m,2) for x in env]);t+=len(w)/48000+.12;print(f'{i} {e["t0"]:.1f} {k}')
     else:t+=l[1]
     e['end']=round(t,3);tl.append(e)
-def stack(m=.145,d=.074,v=40.,U=106.,cd=.341):
-    # 正面の風（秒速106m）の中を進む野球ボール。空気の抵抗だけの計算。0.5ミリ秒ごとの[位置,速さ]
+def stack(m=.145,d=.074,v=40.,U=99.,cd=.341):
+    # 正面の風（秒速99m）の中を進む野球ボール。空気の抵抗だけの計算。0.5ミリ秒ごとの[位置,速さ]
     k=.5*1.2*cd*3.14159265*d*d/4;x=t=0.;dt=5e-6;o=[];n=0
     while v>0:
         if n%100==0:o.append([round(x,4),round(v,3)])
         v-=k*(U+v)**2/m*dt;x+=v*dt;n+=1
     return o+[[round(x,4),0]]
-json.dump(dict(stack=stack(),dur=round(t+.3,3),lines=tl,ch=chs),open(out+'/timeline.json','w'),ensure_ascii=False);print('合計',t,'声',sum(len(r[0]) for r in R if r)/48000);print(chs)
+SK=stack();tc=lambda i:next(j for j,p in enumerate(SK) if p[0]>=(i+.5)*.1-.037)*5e-4
+# 本番CGの時刻の範囲（test/barrier.py の SH と同じ）。台本の stack:@B などを数字に置きかえる
+WN=dict(B=(tc(36)-.02,60),C=(tc(66)-.0009,600),D=(len(SK)*5e-4-5e-4-.070,30))
+for e in tl:
+    if (e['fx'] or '').startswith('stack:@'):k=e['fx'][7];D_=float(e['fx'][9:]);e['fx']=f'stack:{WN[k][0]:.5f}:{WN[k][0]+D_/WN[k][1]:.5f}:{D_}'
+json.dump(dict(win=WN,stack=SK,dur=round(t+.3,3),lines=tl,ch=chs),open(out+'/timeline.json','w'),ensure_ascii=False);print('合計',t,'声',sum(len(r[0]) for r in R if r)/48000);print(chs)
