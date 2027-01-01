@@ -25,7 +25,7 @@ export function makeStage(tl){
   st.pixelate=(px,a=0,b=0,w=W,h=H,q=0)=>{const cw=Math.max(1,Math.round(w/px)),ch=Math.max(1,Math.round(h/px));tiny.width=cw;tiny.height=ch;tx.imageSmoothingEnabled=true;tx.imageSmoothingQuality='high';tx.drawImage(cv,a,b,w,h,0,0,cw,ch);if(q){const d=tx.getImageData(0,0,cw,ch);for(let i=0;i<d.data.length;i++)if(i%4<3)d.data[i]=Math.round(d.data[i]/q)*q;tx.putImageData(d,0,0)}x.imageSmoothingEnabled=false;x.drawImage(tiny,0,0,cw,ch,a,b,w,h);x.imageSmoothingEnabled=true};
   st.flash=(t,a,d=.12,c='255,255,255')=>{if(t>=a&&t<a+d){x.fillStyle=`rgba(${c},${1-(t-a)/d})`;x.fillRect(0,0,W,H)}};
   const gc=document.createElement('canvas');gc.width=270;gc.height=480;const gx=gc.getContext('2d'); // 明るい所だけをにじませる
-  st.glow=(k=.5,b=7)=>{gx.filter=`contrast(1.9) brightness(.72) blur(${b}px)`;gx.drawImage(cv,0,0,270,480);gx.filter='none';x.save();x.globalCompositeOperation='lighter';x.globalAlpha=k;x.drawImage(gc,0,0,W,H);x.restore()};
+  st.glow=(k=.5,b=7)=>{gx.clearRect(0,0,270,480);gx.filter=`contrast(1.9) brightness(.72) blur(${b}px)`;gx.drawImage(cv,0,0,270,480);gx.filter='none';x.save();x.globalCompositeOperation='lighter';x.globalAlpha=k;x.drawImage(gc,0,0,W,H);x.restore()};
   st.gray=(k=.5)=>{x.save();x.globalCompositeOperation='saturation';x.globalAlpha=k;x.fillStyle='#777';x.fillRect(0,0,W,H);x.restore()};
   st.vignette=(k=.35)=>{const g=x.createRadialGradient(540,900,500,540,960,1250);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(0,0,0,${k})`);x.fillStyle=g;x.fillRect(0,0,W,H)};
   st.project=(v,cam)=>{const p=v.clone().project(cam);return[(p.x+1)*W/2,(1-p.y)*H/2]};
