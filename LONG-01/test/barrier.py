@@ -124,6 +124,7 @@ def blowers():
     # 角に1台ずつ。斜め後ろから、球の来る側の中心へ向けて吹く。ロゴなしの自作の形
     o=[];ax=np.array([.10,0]);
     for k in range(6):
+        if k in(4,5) and len(sys.argv)>1 and sys.argv[1]=='W':continue   # 引きの絵は、中が見えるように手前側を外す
         h=np.array([0,math.sin(k*math.pi/3),math.cos(k*math.pi/3)]);d=np.array([.75,0,0])+h*.66;d/=np.linalg.norm(d);s=np.cross(h,[1,0,0]);u=np.cross(d,s);p0=h*(R+.006)+np.array([.004,0,0])
         def tube(a,b,r0,r1,m,n=28):
             V=[];F=[]
@@ -195,7 +196,7 @@ def build():
             z=[p+sd*q*a+tg*(a*.55) for a in(.008,.05,.10)];st.append([w/np.linalg.norm(w)*rb*h for w,h in zip(z,(1.002,1.014,1.000))])
     tube(st,.00055,red);b.name='ball';b.rotation_mode='XYZ';X['ball']=b
     light((3.9,0,1.9),9.5,.25,120,(.80,.90,1),(3.9,0,0));light((3.9,-2.6,.9),9.5,.5,89,(.35,.6,1),(3.9,0,0));light((1.5,2.4,.35),4,.35,26,(1,.62,.35),(2.5,0,0))
-    if len(sys.argv)>1 and sys.argv[1] in 'EG':light((-1.2,-2.2,1.6),1.6,1.0,95,(.9,.95,1),(.6,0,0))
+    if len(sys.argv)>1 and sys.argv[1] in 'EGW':light((-1.2,-2.2,1.6),1.6,1.0,95,(.9,.95,1),(.6,0,0))
     wm=pbr('lamp',(0,0,0),.5,0,0,(1,.55,.25),7);cm=pbr('lamp2',(0,0,0),.5,0,0,(.3,.65,1),5)
     for i in range(18):v,f=bx((i*1.1-3,-5.5-.3*(i%3),.1+.5*(i%2)),(.05,.05,1.2));mesh('l',v,f,[cm if i%3 else wm])
     for i in range(10):v,f=bx((i*1.3-3,5.5,.3),(.05,.05,1.3));mesh('l',v,f,[cm if i%3 else wm])
@@ -222,7 +223,9 @@ def state(X,t,showball=True,lit=None):
 ez=lambda u:u*u*(3-2*u)
 # 場面: (コマ数, 開始の時刻, 何分の1の速さ)
 SH=dict(A=(100,-.004,60),B=(84,.130,60),C=(84,0.21593,600),D=(110,.356,30),E=(96,0,1),F=(130,.020,160),G=(84,0,1))
-SH.update(B=(84,float(TC[36])-.02,60),C=(84,float(TC[66])-.0009,600),D=(110,TS-.070,30));SH['M']=(50,SH['A'][1]+50/24/60,60);SH['N']=(50,SH['C'][1],600)
+SH.update(B=(84,float(TC[36])-.02,60),C=(84,float(TC[66])-.0009,600),D=(110,TS-.070,30));# 第8稿: 86枚を最初から最後まで続けて見せる（I・K・Q・R=スロー、J・O=早送り）。W=引きの絵で本当の速さ
+SH.update(I=(58,.0654,60),J=(14,.1057,15.5),K=(63,.1433,60),O=(14,.18705,11.3),Q=(82,.2449,50),R=(92,.3132,40),W=(60,-16/24,1))
+SH['M']=(50,SH['A'][1]+50/24/60,60);SH['N']=(50,SH['C'][1],600)
 def shot(X,n,k):
     N,t0,sl=SH[n];u=k/(N-1);t=t0+k/FPS/sl
     if n=='D' and t>TS:pass
@@ -236,12 +239,31 @@ def shot(X,n,k):
         else:e=ez(u);setcam(X,(-1.05+.35*e,-1.45+.45*e,.75-.2*e),(1.5,0,-.08),28,(.9,0,0),8)
         return 0
     x,_=ball(max(t,0))
-    if n=='F':
-        cu=next(i for i in range(NL) if TC[i]>t);state(X,t,True,lambda i:i<cu+4);setcam(X,(x-.52,-.78,.34),(x+.16,0,-.01),32,(x,0,0),8);return t
+    if n=='W':   # 引き: 86枚を横から。1枚の絵は1/24秒の間の平均（動きのぶれ）なので、kは小数でもよい
+        for o in X['hide']:o.hide_render=False
+        for o in D.objects:
+            if o.name.split('.')[0]=='l' and min(v.co.y for v in o.data.vertices)<-3:o.hide_render=True   # 手前の照明はカメラのじゃま
+        state(X,max(t,0));X['pt'].data.energy*=40;X['pt'].location.y=-.10
+        bxx=40*t if t<0 else X['ball'].location.x;X['ball'].location.x=bxx
+        if 'off' not in X:   # 割れた盾は光が消える。球には光の尾（どちらも演出）
+            X['on']=X['frames'][0].data;X['off']=X['on'].copy()
+            for i,m in enumerate(X['off'].materials):
+                if m in(X['led'],X['dif']):X['off'].materials[i]=X['slot']
+            h=pbr('hot',(0,0,0),.5,0,0,(1,.42,.10),22.);V=[];F=[]
+            for j in range(13):V+=[(-1.3*j/12,.020*(1-j/12)*math.cos(q*math.pi/4),.020*(1-j/12)*math.sin(q*math.pi/4)) for q in range(8)]
+            for j in range(12):F+=[[j*8+q,j*8+(q+1)%8,j*8+8+(q+1)%8,j*8+8+q] for q in range(8)]
+            X['tail']=mesh('tail',V,F,[h])
+        v_=ball(max(t,0))[1];X['tail'].location=(bxx,0,0);X['tail'].scale=(max(.001,v_/40) if t<TS else .001,1,1);X['tail'].hide_render=t>=TS
+        for i,o in enumerate(X['frames']):o.data=X['off'] if t>=TC[i]+.004 and i<NL-1 else X['on']
+        if os.environ.get('CAMW')=='1':setcam(X,(3.0,-4.3,.42),(3.75,0,-.02),21,(4.35,0,0),16)
+        else:setcam(X,(-.95,-2.15,.42),(2.55,0,-.06),25,(1.5,0,0),16)
+        return t
     state(X,t) if t>=0 else state(X,0)
     if t<0:x=40*t;X['ball'].location.x=x
-    j=.0018*math.exp(-((t*1000)%2.6)/1.2) if n in'ABM' else 0;r=np.random.default_rng(k);q=r.normal(0,1,3)*j;z=n;n={'M':'A','N':'C'}.get(n,n);u=(k+50)/99 if z=='M' else k/83 if z=='N' else u
+    j=.0018*math.exp(-((t*1000)%2.6)/1.2) if n in'ABM' else 0;r=np.random.default_rng(k);q=r.normal(0,1,3)*j;z=n;n={'M':'A','N':'C','I':'A','J':'A','O':'A','K':'B'}.get(n,n);u=(k+50)/99 if z=='M' else k/83 if z=='N' else u
     if n=='A':setcam(X,(x-.36+.07*u+q[0],-.050+.03*u+q[1],.052-.01*u+q[2]),(x+.30,.004,-.004),24,(x,0,0),5)
+    if n=='Q':setcam(X,(x-.34+.04*u,.085-.03*u,.058),(x+.30,-.004,-.004),24,(x,0,0),5)
+    if n=='R':setcam(X,(x-.33-.05*u,-.060+.004*u,.055),(x+.25,0,-.004),26,(x,0,0),5)
     if n=='B':setcam(X,(x+.62-.12*u+q[0],.030+q[1],.035+q[2]),(x-.1,0,0),26,(x,0,0),4)
     if n=='C':c=LX(66);setcam(X,(c-.083+.012*u,-.205,.045),(c-.004,0,.0),25,(c-.012,-.02,0),6)
     if n=='D':c=LX(NL-1);w=ez(min(1,u*1.3));setcam(X,(c-.46+.17*w,-.058+.01*w,.050-.008*w),(c-.03,0,-.004),30,(x,0,0),5)
@@ -253,4 +275,10 @@ if __name__=='__main__':
     for k in range(a,min(b,SH[n][0]),st):
         f=L+os.environ.get('OUT','bar5')+f'/{n}{k:03d}.exr'
         if os.path.exists(f):continue
-        z=time.time();shot(X,n,k);s.render.filepath=f;bpy.ops.render.render(write_still=True);print(round(z0:=time.time()-z,1),'RENDER',n,k,round(time.time()-z,1),flush=True)
+        z=time.time()
+        if n=='W' and 13<=k<=29:
+            import OpenEXR;ac=0;SB=int(os.environ.get('SB','5'))
+            for j in range(SB):
+                g=f[:-4]+f'_{j}.tmp.exr';shot(X,n,k+(j+.5)/SB-.5);s.render.filepath=g;bpy.ops.render.render(write_still=True);c=OpenEXR.File(g,separate_channels=True).parts[0].channels;ac=ac+np.stack([c[q].pixels for q in 'RGB']).astype(np.float32).clip(0,60)/SB;os.remove(g)
+            OpenEXR.File(dict(type=OpenEXR.scanlineimage),{q:ac[i].copy() for i,q in enumerate('RGB')}).write(f);print('RENDER',n,k,round(time.time()-z,1),flush=True);continue
+        shot(X,n,k);s.render.filepath=f;bpy.ops.render.render(write_still=True);print(round(z0:=time.time()-z,1),'RENDER',n,k,round(time.time()-z,1),flush=True)
