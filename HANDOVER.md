@@ -15,7 +15,7 @@
 | SC-062 | もし地球の植物が、全部元人間だったら？（第5版65.0秒） | 承認済み。投稿したかは未確認。BGMの使用許可は未確認（BGMなし版あり） |
 | IDOL-01 | 好きになるまで映り込む男（第7版34.6秒） | **別のチャットで制作**。りき承認済み、投稿待ち（シートの記録による）。中身の詳しい資料はドライブの同名フォルダ |
 | SC-093 | 歌えない俺が、紅白に出る方法（第4版36.4秒。「けん玉だ！」から始まる） | 公開済み。けん玉は最後まで出なかったと確認済み。制作データは `SC-093/video` |
-| LONG-01 | フリーレンの防御魔法（長尺、約13分） | 映像テストはりき承認済み。台本は第1稿 `LONG-01/script.md`、りきの確認待ち。本編は未着手。会議の記録 `meeting.md`、おうち実験 `experiment.md`、写実CGのプログラム `LONG-01/test/` |
+| LONG-01 | フリーレンの防御魔法（長尺、約8分の見込み） | 映像テストはりき承認済み。台本は第1稿 `LONG-01/script.md`、りきの確認待ち。本編は未着手。会議の記録 `meeting.md`、おうち実験 `experiment.md`、写実CGのプログラム `LONG-01/test/` |
 | SC-095 | 夜の踊り子のバフ（59.6秒） | 完成。紅白から始まる形への作り直しは、りきが「一旦ステイ」 |
 | SC-092 | おなら（大阪まで行く） | 第3案まで書いたが、りき「つまんない気がする」。見送り寄り |
 
@@ -98,7 +98,7 @@ studio/tools/encode.sh SC-xxx 3.2                   # 完成版mp4。数字は�
 - 共同会議シート：https://docs.google.com/spreadsheets/d/13hpba6gAYqoZ03IiiVjMOf8tywpTWmTWkdM-xMjJQpM/edit
   - 「01」企画の一覧、「04」制作と投稿の状況、「07」会議の記録。書く前に、必ず空いている行を確かめる（別のチャットも書き込む）
 - 高画質版の動画は、作ったチャットにだけある。ドライブにあるのは軽量版
-- GitHub（tfriki3yo-jpg/AIs、ブランチ claude/elegant-knuth-tcn3d2）には、権限がなく送れていない（403）。同じ中身をこのzipの `repo.bundle` に入れてある。`git clone repo.bundle -b claude/elegant-knuth-tcn3d2 AIs` で履歴ごと戻せる
+- GitHub（tfriki3yo-jpg/AIs、ブランチ claude/elegant-knuth-tcn3d2）へは、2027/1/1から送信できるようになった。12/31までのzipには、同じ中身が `repo.bundle` として入っている。`git clone repo.bundle -b claude/elegant-knuth-tcn3d2 AIs` で履歴ごと戻せる
 - SC-062のBGMは `SC-062_bgm.flac`。使うときは `ffmpeg -i SC-062_bgm.flac SC-062/video/episodes/SC-062/assets/bgm.wav` で戻す
 
 ## 7. つまずきやすい点
