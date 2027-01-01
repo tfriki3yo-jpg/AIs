@@ -38,14 +38,13 @@ def compose():
             t+=q;i+=1
         m+=fade(b,a,z)*g
     M=[(0,4,7),(7,11,14),(9,12,16),(5,9,12)];Mi=[(0,3,7),(-4,0,3),(3,7,10),(-2,2,5)];M2=[(5,9,12),(7,11,14),(4,7,11),(9,12,16)]
-    # 導入：速すぎるチェンバロ＋ドラム。カットの変わり目で調も変わる
-    pop4(0,A('1b')-.1,184,lambda t:[62,65,63,67,66,62][sum(t>=c for c in(.42,.78,1.12,1.45,1.78))],M,1.0)
-    for k in range(int((A('1b')-.15)/.055)):put(cem(74+[0,4,7,12,11,7,5,2][k%8]+(k//8)%3*2,.2),k*.055,.55)
+    # 最初：小さい音から入る（開いた人を驚かせない）
+    pop4(0,A('1a')-.14,150,lambda t:62,M,.6);menuet(A('1a')-.14,A('1b')-.1,138,62,0,.8)
     menuet(A('1b')-.1,A('2a')-.14,184,62,3,.9,drum=True)
     # 1組目：画面の床と同じ所で レ→ミ♭→ド→ミ と転調する
     T0=A('2b')-.11;ks=[(0,62),(T0+1.17,63),(T0+1.95,60),(A('2x')-.02,64)]
-    pop4(A('2a')-.14,A('2d')-.12,150,lambda t:[k for a,k in ks if t>=a][-1],M,1.05)
-    menuet(A('2d')-.12,A('2g')-.12,126,64,1,.55);menuet(A('2g')-.12,A('3a')-.14,132,64,4,.7)
+    pop4(A('2a')-.14,A('2g')-.12,150,lambda t:[k for a,k in ks if t>=a][-1],M,1.05)
+    menuet(A('2g')-.12,A('3a')-.14,132,64,4,.7)
     pop4(A('3a')-.14,A('3c')-.05,128,lambda t:57,Mi,1.0,dark=True)
     pop4(A('3e')-.12,A('3w')-.08,104,lambda t:57,Mi,.5,dense=False,dark=True)
     pop4(A('4a')-.14,A('4c')-.1,138,lambda t:60,M2,.95)
@@ -55,21 +54,15 @@ def compose():
     a=A('4g')-.12;run=[0,2,4,5,7,9,11,12,14,16,17,19,21,23,24,26]
     for k in range(int((A('5a')-.15-a)/.05)):put(cem(65+run[k%16]-(12 if (k//16)%2 else 0),.3),a+k*.05,.5+.4*(k%4==0))
     menuet(A('5a')-.1,Z('5b')+.05,104,62,5,.5) # 歌う直前で音楽を止める。以後は最後まで無音
+    k=int(1.2*SR);m[:k]*=np.linspace(.25,1,k)
     m/=np.abs(m).max();return np.stack([m,np.concatenate([np.zeros(300),m[:-300]])],1)*.40
 def cues():
     global BGM2
     BGM2=compose()
     put=lambda x,t,g:add(fx,x/np.abs(x).max(),t,g)
     S1=Z('5c');TU=S1+1.25;TW=TU+.35;TP=TW+1.25;TC=TP+.3
-    crash=lambda d=.7:noise(d,900,12000,6)+sum(tone(f,d,.001,9) for f in(523,811,1307,2093))*.25
-    put(sweep(90,700,.4,1),0,.22);sfx('thud',.0,.5);put(crash(.6),.02,.24)
-    sfx('thud',.42,.45);sfx('boing',.44,.3)
-    for k in range(6):sfx('clack',.79+k*.055,.24)
-    put(crash(.4),.80,.14);sfx('ding',1.14,.22)
-    put(sweep(300,1500,.33,1),1.45,.12);sfx('whoosh',1.45,.3);sfx('whoosh',1.62,.3)
-    sfx('thud',1.78,.5);put(crash(.9),1.78,.26);sfx('brass',1.8,.26)
-    for k in range(10):sfx('pop',.8+k*.13,.09)
-    sfx('shutter',A('1b')-.12,.3);sfx('thud',A('1b')-.08,.4)
+    sfx('whoosh',A('1a')-.2,.16);sfx('ding',A('1a')-.08,.14)
+    sfx('shutter',A('1b')-.12,.3);sfx('thud',A('1b')-.08,.2)
     TM=A('1b')+1.75;sfx('whoosh',TM-.05,.28);sfx('thud',TM,.3)
     for k in range(9):sfx('pop',TM+.05+k*.16,.09)
     sfx('shutter',A('1c')-.1,.2)
