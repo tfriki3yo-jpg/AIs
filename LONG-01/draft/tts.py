@@ -25,7 +25,7 @@ for i,(l,r) in enumerate(zip(L,R)):
         w,k=r;t+=l[3];h=4000;env=[float(np.sqrt(np.mean(w[j:j+h]**2))) for j in range(0,len(w),h)];m=max(env);e.update(cap=l[1],t0=round(t,3),t1=round(t+len(w)/48000,3),env=[round(x/m,2) for x in env]);t+=len(w)/48000+.12;print(f'{i} {e["t0"]:.1f} {k}')
     else:t+=l[1]
     e['end']=round(t,3);tl.append(e)
-def stack(m=.145,d=.073,v=40.,U=106.,cd=.45):
+def stack(m=.145,d=.074,v=40.,U=106.,cd=.341):
     # 正面の風（秒速106m）の中を進む野球ボール。空気の抵抗だけの計算。0.5ミリ秒ごとの[位置,速さ]
     k=.5*1.2*cd*3.14159265*d*d/4;x=t=0.;dt=5e-6;o=[];n=0
     while v>0:

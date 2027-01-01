@@ -1,15 +1,15 @@
-# 六角の盾60枚を野球ボールが割っていく写実CG。 python barrier.py <場面> <開始> <終了> [間隔] [幅] [サンプル]
-# 球の位置と速さは計算(timeline.jsonのstack)。割れる光の膜は演出。枠は金属で、真ん中があいている
+# 六角の盾77枚を野球ボールが割っていく写実CG。 python barrier.py <場面> <開始> <終了> [間隔] [幅] [サンプル]
+# 球の位置と速さは計算(timeline.jsonのstack)。光はふちのLED。割れて飛び散る破片は演出。枠は金属で、真ん中があいている
 import bpy,sys,json,math,os,time,numpy as np
 from mathutils import Vector
-L='/tmp/claude-0/s/109520994677/scratchpad/lab/';SK=np.array(json.load(open(L+'../d2/timeline.json'))['stack'])
-R=.1155;SP=.1;NL=60;rb=.0365;FPS=24;ts=np.arange(len(SK))*5e-4;TS=.332
+L='/tmp/claude-0/s/109520994677/scratchpad/lab/';SK=np.array(json.load(open(L+'../d5/stack.json')))
+R=.1155;SP=.1;NL=77;rb=.037;FPS=24;ts=np.arange(len(SK))*5e-4;TS=.4259
 def ball(t):
     if t<=TS:return np.interp(t,ts,SK[:,0]),np.interp(t,ts,SK[:,1])
     return SK[-1,0],0.   # 止まったら風も切る(あとは重力で落ちる)
 LX=lambda i:(i+.5)*SP
 # 球の先が膜にふれる時刻
-TC=[np.interp(LX(i)-rb,SK[:,0],ts) if LX(i)-rb<SK[-1,0] else 9 for i in range(NL)];TC[59]=np.interp(5.905,SK[:,0],ts)
+TC=[np.interp(LX(i)-rb,SK[:,0],ts) if LX(i)-rb<SK[-1,0] else 9 for i in range(NL)];TC[NL-1]=np.interp(7.594,SK[:,0],ts)
 HEX=np.array([(R*math.sin(k*math.pi/3),R*math.cos(k*math.pi/3)) for k in range(6)])
 def clip(P,p,n):
     o=[];m=len(P);d=[(q-p)@n for q in P]
@@ -39,8 +39,8 @@ def shards(t):
     V=[];F=[];M=[];G=[];n=0;last=None
     for i in range(NL):
         d=t-TC[i]
-        if d<-.00005 or (d>.05 and i!=59):continue
-        im,C=CR[i%9];vb=ball(TC[i])[1];r=np.random.default_rng(100+i);hold=i==59
+        if d<-.00005 or (d>.05 and i!=NL-1):continue
+        im,C=CR[i%9];vb=ball(TC[i])[1];r=np.random.default_rng(100+i);hold=i==NL-1
         for P,c,q in C:
             u=r.random(9);age=d-q/170-.0001*u[0]
             th=.0011;sh=.992 if age>0 else 1.;g=.0
@@ -110,19 +110,27 @@ def join(*p):
     return V,F,M
 def bx(c,s):
     V=[(c[0]+x*s[0]/2,c[1]+y*s[1]/2,c[2]+z*s[2]/2) for x in(-1,1) for y in(-1,1) for z in(-1,1)];return V,[[0,1,3,2],[4,6,7,5],[0,4,5,1],[2,3,7,6],[0,2,6,4],[1,5,7,3]]
+def leds(n=7):
+    # LED: 1辺に7個、1枚で42個。枠の内側に並べる
+    o=[]
+    for k in range(6):
+        a,b=HEX[k],HEX[(k+1)%6];e=(b-a)/np.linalg.norm(b-a);m=(a+b)/2;m=m/np.linalg.norm(m)
+        for j in range(n):
+            c=a+(b-a)*(j+.5)/n+m*.0012;V=[(x,*(c+e*.0030*p+m*.0012*q)) for x in(-.0068,-.0022) for p in(-1,1) for q in(-1,1)];o.append((V,[[0,1,3,2],[4,6,7,5],[0,4,5,1],[2,3,7,6],[0,2,6,4],[1,5,7,3]],2))
+    return o
 def light(loc,size,sy,pw,col,to):
     d=D.lights.new('a','AREA');d.shape='RECTANGLE';d.size=size;d.size_y=sy;d.energy=pw;d.color=col;o=D.objects.new('a',d);bpy.context.collection.objects.link(o);o.location=loc;o.rotation_euler=(Vector(to)-Vector(loc)).to_track_quat('-Z','Y').to_euler();return o
 def build():
     bpy.ops.wm.read_factory_settings(use_empty=True);s=bpy.context.scene;w=D.worlds.new('w');s.world=w;w.use_nodes=True;w.node_tree.nodes['Background'].inputs[0].default_value=(.012,.020,.035,1);w.node_tree.nodes['Background'].inputs[1].default_value=.5
     X={};X['gf'],X['ge']=glass(),edge()
-    al=pbr('al',(.10,.11,.125),.30,1);dk=pbr('dk',(.02,.022,.026),.45,.3);led=pbr('led',(0,0,0),.5,0,0,(.08,.55,1),2.2);X['al'],X['dk'],X['led']=al,dk,led;X['slot']=pbr('slot',(.005,.005,.006),.6);X['tank']=pbr('tank',(.55,.10,.05),.28,0,.6);X['sen']=pbr('sen',(0,0,0),.4,0,0,(1,.06,.03),9.)
-    fr=join((*ring(R+.002,R+.022,-.006,.006,0),0),(*ring(R+.0015,R+.004,-.0078,-.0058),2),(*ring(R+.0008,R+.0026,-.002,.002),3))
-    fm=D.meshes.new('frame');fm.from_pydata(fr[0],[],fr[1]);[fm.materials.append(m) for m in(al,dk,led,X['slot'])];fm.polygons.foreach_set('material_index',fr[2]);X['frames']=[]
+    al=pbr('al',(.10,.11,.125),.30,1);dk=pbr('dk',(.02,.022,.026),.45,.3);led=pbr('led',(0,0,0),.5,0,0,(.30,.74,1),9.);X['dif']=pbr('dif',(0,0,0),.5,0,0,(.06,.45,1),1.1);X['al'],X['dk'],X['led']=al,dk,led;X['slot']=pbr('slot',(.005,.005,.006),.6);X['tank']=pbr('tank',(.55,.10,.05),.28,0,.6);X['sen']=pbr('sen',(0,0,0),.4,0,0,(1,.06,.03),9.)
+    fr=join((*ring(R+.002,R+.022,-.006,.006,0),0),(*ring(R+.0015,R+.0032,-.0078,-.0066),4),(*ring(R+.0008,R+.0026,.0010,.0040),3),*leds())
+    fm=D.meshes.new('frame');fm.from_pydata(fr[0],[],fr[1]);[fm.materials.append(m) for m in(al,dk,led,X['slot'],X['dif'])];fm.polygons.foreach_set('material_index',fr[2]);X['frames']=[]
     for i in range(NL):
         o=D.objects.new(f'f{i}',fm);bpy.context.collection.objects.link(o);o.location=(LX(i),0,0);m=o.modifiers.new('b','BEVEL');m.width=.0012;m.segments=2;m.limit_method='ANGLE';X['frames'].append(o)
         v,f=bx((LX(i),0,-R-.075),(.010,.03,.10));mesh('p',v,f,[al])
-    for y in(-.06,.06):v,f=bx((3,y,-R-.145),(6.6,.03,.03));mesh('rail',v,f,[al])
-    for i in range(7):v,f=bx((i+.02,0,-.72),(.06,.16,.96));mesh('leg',v,f,[dk])
+    for y in(-.06,.06):v,f=bx((3.85,y,-R-.145),(8.3,.03,.03));mesh('rail',v,f,[al])
+    for i in range(9):v,f=bx((i*.96+.02,0,-.72),(.06,.16,.96));mesh('leg',v,f,[dk])
     v,f=bx((3,0,-1.25),(60,60,.1));fl=pbr('floor',(.030,.034,.040),.22);mesh('fl',v,f,[fl])
     # 膜: うすい面 + 光るふち + 細い模様
     def mem():
@@ -131,7 +139,7 @@ def build():
         for k in range(6):
             a=HEX[k];n=np.array([-a[1],a[0]])/R*.0003;p.append(([(0,*(a*.33+n)),(0,*(a*.33-n)),(0,*(a-n)),(0,*(a+n))],[[0,1,2,3]],2))
         return join(*p)
-    V,F,M=mem();G=[{0:.0,1:.16,2:.02}[m] for m in M];X['mem']=[]
+    V,F,M=mem();G=[{0:.0,1:.03,2:.004}[m] for m in M];X['mem']=[]
     for i in range(NL):
         o=mesh(f'm{i}',V,F,[X['gf'],X['ge']],[0 if m==0 else 1 for m in M],G);o.location=(LX(i),0,0);X['mem'].append(o)
     # 野球ボール
@@ -150,9 +158,9 @@ def build():
         for q in(-1,1):
             z=[p+sd*q*a+tg*(a*.55) for a in(.008,.05,.10)];st.append([w/np.linalg.norm(w)*rb*h for w,h in zip(z,(1.002,1.014,1.000))])
     tube(st,.00055,red);b.name='ball';b.rotation_mode='XYZ';X['ball']=b
-    light((3,0,1.9),7.5,.25,95,(.80,.90,1),(3,0,0));light((3,-2.6,.9),7.5,.5,70,(.35,.6,1),(3,0,0));light((1.5,2.4,.35),4,.35,26,(1,.62,.35),(2.5,0,0))
+    light((3.9,0,1.9),9.5,.25,120,(.80,.90,1),(3.9,0,0));light((3.9,-2.6,.9),9.5,.5,89,(.35,.6,1),(3.9,0,0));light((1.5,2.4,.35),4,.35,26,(1,.62,.35),(2.5,0,0))
     wm=pbr('lamp',(0,0,0),.5,0,0,(1,.55,.25),7);cm=pbr('lamp2',(0,0,0),.5,0,0,(.3,.65,1),5)
-    for i in range(16):v,f=bx((i*1.1-3,-5.5-.3*(i%3),.1+.5*(i%2)),(.05,.05,1.2));mesh('l',v,f,[cm if i%3 else wm])
+    for i in range(18):v,f=bx((i*1.1-3,-5.5-.3*(i%3),.1+.5*(i%2)),(.05,.05,1.2));mesh('l',v,f,[cm if i%3 else wm])
     for i in range(10):v,f=bx((i*1.3-3,5.5,.3),(.05,.05,1.3));mesh('l',v,f,[cm if i%3 else wm])
     X['pt']=D.objects.new('pt',D.lights.new('pt','POINT'));bpy.context.collection.objects.link(X['pt']);X['pt'].data.color=(.25,.72,1);X['pt'].data.shadow_soft_size=.02
     c=D.cameras.new('cam');co=D.objects.new('cam',c);bpy.context.collection.objects.link(co);s.camera=co;c.dof.use_dof=True;c.clip_start=.005;X['cam']=co;X['sh']=None
@@ -173,13 +181,15 @@ def state(X,t,showball=True,lit=None):
         if V:X['sh']=mesh('sh',np.concatenate(V),F,[X['gf'],X['ge']],M,G)
 ez=lambda u:u*u*(3-2*u)
 # 場面: (コマ数, 開始の時刻, 何分の1の速さ)
-SH=dict(A=(100,-.004,60),B=(84,.078,60),C=(84,.1578,600),D=(110,.262,30),E=(96,0,1),F=(130,.020,160),G=(84,0,1))
+SH=dict(A=(100,-.004,60),B=(84,.130,60),C=(84,0.21593,600),D=(110,.356,30),E=(96,0,1),F=(130,.020,160),G=(84,0,1))
 def shot(X,n,k):
     N,t0,sl=SH[n];u=k/(N-1);t=t0+k/FPS/sl
     if n=='D' and t>TS:pass
     if n in'EG':
         for i,o in enumerate(X['frames']):o.hide_render=n=='E' and i>0
-        state(X,0,False,(lambda i:i==0 and u>.45) if n=='E' else (lambda i:i<(u*1.25-.05)*60))
+        state(X,0,False,(lambda i:False) if n=='E' else (lambda i:i<(u*1.25-.05)*NL))
+        if n=='E':
+            on=1. if u>.52 else 0.;X['led'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=9*on;X['dif'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=1.1*on
         if n=='E':setcam(X,(-.33+.03*u,-.42+.05*u,.13),(.05,-.05,-.005),32,(.05,-.02,0),8)
         else:e=ez(u);setcam(X,(-.75+.25*e,-1.15+.5*e,.55-.2*e),(1.5,0,-.05),28,(.9,0,0),8)
         return 0
@@ -191,14 +201,14 @@ def shot(X,n,k):
     j=.0018*math.exp(-((t*1000)%2.6)/1.2) if n in'AB' else 0;r=np.random.default_rng(k);q=r.normal(0,1,3)*j
     if n=='A':setcam(X,(x-.36+.07*u+q[0],-.050+.03*u+q[1],.052-.01*u+q[2]),(x+.30,.004,-.004),24,(x,0,0),5)
     if n=='B':setcam(X,(x+.62-.12*u+q[0],.030+q[1],.035+q[2]),(x-.1,0,0),26,(x,0,0),4)
-    if n=='C':c=LX(44);setcam(X,(c-.083+.012*u,-.205,.045),(c-.004,0,.0),25,(c-.012,-.02,0),6)
-    if n=='D':c=LX(59);w=ez(min(1,u*1.3));setcam(X,(c-.50+.21*w,-.30+.02*w,.11-.03*w),(c-.05,0,.0),34,(x,0,0),5)
+    if n=='C':c=LX(59);setcam(X,(c-.083+.012*u,-.205,.045),(c-.004,0,.0),25,(c-.012,-.02,0),6)
+    if n=='D':c=LX(NL-1);w=ez(min(1,u*1.3));setcam(X,(c-.50+.21*w,-.30+.02*w,.11-.03*w),(c-.05,0,.0),34,(x,0,0),5)
     return t
 TB_=int(os.environ.get('TBM','40'))
 if __name__=='__main__':
     n,a,b=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]);st=int(sys.argv[4]) if len(sys.argv)>4 else 1;W=int(sys.argv[5]) if len(sys.argv)>5 else 1280;sp=int(sys.argv[6]) if len(sys.argv)>6 else 40
     X=build();s=bpy.context.scene;s.render.resolution_x=W;s.render.resolution_y=W*9//16;s.render.resolution_percentage=100;s.cycles.samples=sp;s.cycles.transparent_max_bounces=TB_;s.cycles.max_bounces=3
     for k in range(a,min(b,SH[n][0]),st):
-        f=L+f'bar/{n}{k:03d}.exr'
+        f=L+os.environ.get('OUT','bar5')+f'/{n}{k:03d}.exr'
         if os.path.exists(f):continue
         z=time.time();shot(X,n,k);s.render.filepath=f;bpy.ops.render.render(write_still=True);print(round(z0:=time.time()-z,1),'RENDER',n,k,round(time.time()-z,1),flush=True)

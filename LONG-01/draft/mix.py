@@ -18,7 +18,7 @@ wind=lambda d,a=200,b=1600:F(r.standard_normal(len(T(d))),a,b)*np.minimum(T(d)/.
 shot=sw(95,60,.6,12)+nz(.6,350,5000,28)*1.2
 E=dict(clack=lambda:nz(.08,900,6000,55),pop=lambda:sw(320,1100,.09,18),ding=lambda:tone(1318,.9,5,(1,.4,.2)),thud=lambda:sw(150,45,.35,9)+nz(.35,80,900,30)*.3,hit=lambda:sw(90,42,1.4,3)+nz(1.4,300,4000,14)*.8+tone(1046,1.4,3,(.2,.1,.1)),
  shot=lambda:shot,egg=lambda:np.concatenate([nz(.05,1500,9000,40),nz(.06,900,7000,45)*.7,nz(.35,300,3500,14)*.5]),blackout=lambda:np.concatenate([nz(.06,200,7000,30)*1.5,sw(220,28,1.1,2.2)*.6]),tick=lambda:np.concatenate([nz(.09,2500,9000,90)]*5),brass=lambda:sum(tone(f,.9,3,(1,.6,.45,.3,.2)) for f in(261.6,329.6,392,523.3)),win=lambda:np.concatenate([sum(tone(f*k,.16 if j<2 else .9,3,(1,.6,.4,.2)) for f in(261.6,329.6,392)) for j,k in enumerate((1,1.122,1.335))]),
- panel=lambda:tone(1180,.5,9,(1,0,.4)),whoosh=lambda:nz(.35,500,5000,5,.12),paw=lambda:np.concatenate([np.zeros(int(.2*sr)),sw(190,90,.12,30)+nz(.12,150,900,45)*.5]),sizzle=lambda:F(r.standard_normal(int(2.2*sr)),3000,11000)*np.minimum(T(2.2)/.3,1)*(.7+.3*np.sin(2*np.pi*3*T(2.2))),hush=lambda:wind(1.3,120,500),lights=lambda:sum(np.pad(tone(700+9*i,.25,16,(1,0,.3)),(int((.3+i*.055)*sr),int((60-i)*.055*sr)))[:int(3.6*sr)] for i in range(60)),fling=lambda:np.concatenate([nz(.9,150,3000,2.2,.02)]),frontstop=lambda:np.concatenate([np.zeros(int(.75*sr)),wind(2.85,200,2600)]))
+ panel=lambda:tone(1180,.5,9,(1,0,.4)),whoosh=lambda:nz(.35,500,5000,5,.12),paw=lambda:np.concatenate([np.zeros(int(.2*sr)),sw(190,90,.12,30)+nz(.12,150,900,45)*.5]),sizzle=lambda:F(r.standard_normal(int(2.2*sr)),3000,11000)*np.minimum(T(2.2)/.3,1)*(.7+.3*np.sin(2*np.pi*3*T(2.2))),hush=lambda:wind(1.3,120,500),lights=lambda:sum(np.pad(tone(700+9*i,.25,16,(1,0,.3)),(int((.3+i*.043)*sr),int((77-i)*.043*sr)))[:int(3.6*sr)] for i in range(77)),fling=lambda:np.concatenate([nz(.9,150,3000,2.2,.02)]),frontstop=lambda:np.concatenate([np.zeros(int(.75*sr)),wind(2.85,200,2600)]))
 def brk(ve,i=0):
     # 盾が割れる音1枚ぶん（パリン）。ve=速さの割合
     f0=1500+900*ve+120*(i%5);return nz(.35,2200,12000,16)*.8+tone(f0,.35,11,(.5,.0,.35))+tone(f0*1.47,.35,14,(.3,))+np.pad(sw(160,60,.18,18)*.9,(0,len(T(.35))-len(T(.18))))
@@ -33,12 +33,17 @@ for l in LN:
     if l['fx'].startswith('stack:'):
         # 盾が割れる音: 球が1枚ずつ通る時刻に、弱くなるほど低く大きく間をあけて鳴らす
         A_,B_,D_=map(float,l['fx'].split(':')[1:]);P=tl['stack'];add(fx,wind(D_,90,700),l['at'],.22)
-        for i in range(60):
+        for i in range(77):
             j=next((j for j,p in enumerate(P) if p[0]>=(i+.5)*.1),None)
             if j is None or not A_<=j*5e-4<=B_:continue
             tt=l['at']+(j*5e-4-A_)/(B_-A_)*D_;ve=P[j][1]/40;g=.30-.10*ve
             add(fx,brk(ve,i),tt,g);add(fx,bz(.9 if B_-A_<.008 else .22,i),tt+.01,.12 if B_-A_<.008 else .075)
-            if i==58:add(fx,sw(80,38,1.6,2.5),tt+.25,.5)
+            if i==75:add(fx,sw(80,38,1.6,2.5),tt+.25,.5)
+        continue
+    if l['fx'].startswith('egghit:'):
+        # 球が卵に当たる: ふわっと近づく風 → ゴッ、グシャ（超スローなので低く長め）
+        q=l['at']+float(l['fx'][7:]);d=l['end']-l['at'];add(fx,wind(d,120,900),l['at'],.12)
+        add(fx,sw(170,52,.5,8)+nz(.5,100,900,16)*.5,q,.5);add(fx,sum(np.pad(nz(.09,1200,8500,38)*(1-.1*j),(int(.055*j*sr),int(.055*(7-j)*sr))) for j in range(8)),q+.01,.5);add(fx,nz(1.1,250,2200,3.2,.05),q+.12,.22)
         continue
     n,_,o=l['fx'].partition('@');a=l['at'];t=a+float(o or 0);d=l['end']-a
     if l['v'][0]=='show' and l['v'][1]['k']:add(fx,wind(d,200,2200),a,.13)
