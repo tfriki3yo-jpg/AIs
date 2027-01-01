@@ -60,6 +60,11 @@ for l in LN:
     else:add(fx,E[n](),t,G.get(n,.2))
 # 音楽: 区間ごとに。pop=軽い曲(合成) night=静かな音 brief系=ChatGPTのBriefing
 m=lambda n:440*2**((n-69)/12);br=ld('Briefing')*np.array([1.12,.85]);zs=[]
+# 45秒の曲を、長い場面でも途切れないようにつなぐ。40.0秒の所は7.5秒の所とほぼ同じ音（スペクトルの相関0.95）なので、そこへ戻る
+A_,B_,X_=int(40*sr),int(7.5*sr),int(.3*sr);w_=np.linspace(0,1,X_)[:,None]
+e_=br[:A_+X_].copy()
+for _ in range(3):h=br[B_:A_+X_];e_[-X_:]=e_[-X_:]*np.sqrt(1-w_)+h[:X_]*np.sqrt(w_);e_=np.concatenate([e_,h[X_:]])
+br=e_
 for l in LN:
     if zs and zs[-1][2]==l['b']:zs[-1][1]=l['end']
     else:zs.append([l['at'],l['end'],l['b']])
