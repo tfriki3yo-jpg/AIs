@@ -1,0 +1,204 @@
+# 六角の盾60枚を野球ボールが割っていく写実CG。 python barrier.py <場面> <開始> <終了> [間隔] [幅] [サンプル]
+# 球の位置と速さは計算(timeline.jsonのstack)。割れる光の膜は演出。枠は金属で、真ん中があいている
+import bpy,sys,json,math,os,time,numpy as np
+from mathutils import Vector
+L='/tmp/claude-0/s/109520994677/scratchpad/lab/';SK=np.array(json.load(open(L+'../d2/timeline.json'))['stack'])
+R=.1155;SP=.1;NL=60;rb=.0365;FPS=24;ts=np.arange(len(SK))*5e-4;TS=.332
+def ball(t):
+    if t<=TS:return np.interp(t,ts,SK[:,0]),np.interp(t,ts,SK[:,1])
+    return SK[-1,0],0.   # 止まったら風も切る(あとは重力で落ちる)
+LX=lambda i:(i+.5)*SP
+# 球の先が膜にふれる時刻
+TC=[np.interp(LX(i)-rb,SK[:,0],ts) if LX(i)-rb<SK[-1,0] else 9 for i in range(NL)];TC[59]=np.interp(5.905,SK[:,0],ts)
+HEX=np.array([(R*math.sin(k*math.pi/3),R*math.cos(k*math.pi/3)) for k in range(6)])
+def clip(P,p,n):
+    o=[];m=len(P);d=[(q-p)@n for q in P]
+    for i in range(m):
+        a,b=P[i],P[(i+1)%m];da,db=d[i],d[(i+1)%m]
+        if da<=0:o.append(a)
+        if da*db<0:o.append(a+(b-a)*da/(da-db))
+    return o
+def crack(seed,n=95):
+    r=np.random.default_rng(seed);im=r.normal(0,.008,2);S=[]
+    # 当たった所ほど細かく、放射状に割れる
+    while len(S)<n:
+        q=.004+.13*r.random()**1.7;a=r.random()*2*math.pi;p=im+q*np.array([math.cos(a),math.sin(a)])
+        if abs(p[0])<R*.866 and abs(p[1])<R-abs(p[0])/1.732:S.append(p)
+    S=np.array(S);out=[]
+    for i,s in enumerate(S):
+        P=list(HEX)
+        for j in np.argsort(((S-s)**2).sum(1))[1:26]:
+            P=clip(P,(s+S[j])/2,S[j]-s)
+            if len(P)<3:break
+        if len(P)>=3:P=np.array(P);c=P.mean(0);out.append((P,c,np.linalg.norm(c-im)))
+    return im,out
+CR=[crack(k+3) for k in range(9)]
+def rot(ax,a):
+    x,y,z=ax/np.linalg.norm(ax);c,s=math.cos(a),math.sin(a);C=1-c;return np.array([[c+x*x*C,x*y*C-z*s,x*z*C+y*s],[y*x*C+z*s,c+y*y*C,y*z*C-x*s],[z*x*C-y*s,z*y*C+x*s,c+z*z*C]])
+def shards(t):
+    V=[];F=[];M=[];G=[];n=0;last=None
+    for i in range(NL):
+        d=t-TC[i]
+        if d<-.00005 or (d>.05 and i!=59):continue
+        im,C=CR[i%9];vb=ball(TC[i])[1];r=np.random.default_rng(100+i);hold=i==59
+        for P,c,q in C:
+            u=r.random(9);age=d-q/170-.0001*u[0]
+            th=.0011;sh=.992 if age>0 else 1.;g=.0
+            if age<=0 or hold:
+                off=np.zeros(3);A=np.eye(3);k=1.
+                g=(.10+.9*math.exp(-max(age,0)/.010)) if age>0 and q<.075 else .015
+            else:
+                g=.05+1.1*math.exp(-age/.0035);nr=math.exp(-q/.035);e=(c-im)/max(q,1e-4)
+                vr=(1.2+4.5*nr)*(.35+1.1*u[1])*(.55+.45*vb/40);vx=(vb*.30*nr+1.0+1.5*u[2]);td=.018
+                rr=vr*td*(1-math.exp(-age/td));xx=vx*.012*(1-math.exp(-age/.012))-(2.2+4*u[3])*max(0,age-.004)
+                off=np.array([xx,e[0]*rr,e[1]*rr+.0-4.9*age*age]);sp=(25+170*nr)*(.3+u[4])*(.5+.5*vb/40);A=rot(np.array([.35*(u[5]-.5),u[6]-.5,u[7]-.5])+1e-3,sp*age);k=max(0,1-max(0,age-.020-.022*u[8])/.010)
+                if k<=.02:continue
+            m=len(P);p2=(P-c)*sh*k;pts=np.concatenate([np.c_[np.full(m,-th/2),p2],np.c_[np.full(m,th/2),p2]])@A.T+off+np.array([LX(i),c[0],c[1]])
+            V.append(pts);F.append([n+j for j in range(m)][::-1]);M.append(0);G.append(g);F.append([n+m+j for j in range(m)]);M.append(0);G.append(g)
+            for j in range(m):F.append([n+j,n+(j+1)%m,n+m+(j+1)%m,n+m+j]);M.append(1);G.append(g)
+            n+=2*m
+        # 光の粉
+        if d>0 and not hold:
+            for j in range(150):
+                u=r.random(8);a=u[0]*6.283;v=(1.5+13*u[1]**2)*(.45+.55*vb/40);tt=.014;q=v*tt*(1-math.exp(-d/tt));life=.008+.03*u[2]
+                if d>life:continue
+                x=(vb*.35*u[3]-2)*.010*(1-math.exp(-d/.010))-3*u[4]*max(0,d-.004);z=.0005+.0011*u[5]**3;z*=1-d/life
+                c=np.array([LX(i)+x,im[0]+math.cos(a)*(q+.012),im[1]+math.sin(a)*(q+.012)-4.9*d*d])
+                V.append(c+z*np.array([[1,0,0],[-.5,.87,0],[-.5,-.87,0],[0,0,1.3]]));F+= [[n,n+1,n+2],[n,n+1,n+3],[n+1,n+2,n+3],[n,n+2,n+3]];M+=[1]*4;G+=[.35+1.2*math.exp(-d/.006)]*4;n+=4
+    return V,F,M,G
+# ---------- 材質
+D=bpy.data
+def nodemat(n):
+    m=D.materials.new(n);m.use_nodes=True;t=m.node_tree;t.nodes.clear();return m,t,lambda k,**a:_mk(t,k,a)
+def _mk(t,k,a):
+    q=t.nodes.new('ShaderNode'+k)
+    for i,v in a.items():q.inputs[i.replace('_',' ')].default_value=v
+    return q
+def pbr(n,col,ro,me=0,coat=0,em=None,es=0):
+    m=D.materials.new(n);m.use_nodes=True;b=m.node_tree.nodes['Principled BSDF'];b.inputs['Base Color'].default_value=(*col,1);b.inputs['Roughness'].default_value=ro;b.inputs['Metallic'].default_value=me;b.inputs['Coat Weight'].default_value=coat
+    if em:b.inputs['Emission Color'].default_value=(*em,1);b.inputs['Emission Strength'].default_value=es
+    return m
+def glass():
+    # 面: ほとんど透けて、斜めから見ると光る薄いガラス
+    m,t,N=nodemat('face');o=N('OutputMaterial');tr=N('BsdfTransparent');gl=N('BsdfGlossy',Roughness=.06,Color=(.25,.62,1,1));em=N('Emission',Color=(.02,.28,1,1));at=t.nodes.new('ShaderNodeAttribute');at.attribute_name='g'
+    fr=N('LayerWeight',Blend=.28);mx=N('MixShader');ad=N('AddShader');mu=t.nodes.new('ShaderNodeMath');mu.operation='MULTIPLY_ADD';mu.inputs[1].default_value=.16;mu.inputs[2].default_value=.002
+    ml=t.nodes.new('ShaderNodeMath');ml.operation='MULTIPLY_ADD';ml.inputs[1].default_value=.30;ml.inputs[2].default_value=.006;l=t.links
+    l.new(fr.outputs['Fresnel'],ml.inputs[0]);l.new(ml.outputs[0],mx.inputs[0]);l.new(tr.outputs[0],mx.inputs[1]);l.new(gl.outputs[0],mx.inputs[2]);l.new(at.outputs['Fac'],mu.inputs[0]);l.new(mu.outputs[0],em.inputs['Strength']);l.new(mx.outputs[0],ad.inputs[0]);l.new(em.outputs[0],ad.inputs[1]);l.new(ad.outputs[0],o.inputs[0]);return m
+def edge():
+    m,t,N=nodemat('edge');o=N('OutputMaterial');em=N('Emission');at=t.nodes.new('ShaderNodeAttribute');at.attribute_name='g';cr=t.nodes.new('ShaderNodeValToRGB');e=cr.color_ramp.elements;e[0].position=0;e[0].color=(.02,.20,.8,1);e[1].position=1;e[1].color=(.62,.93,1,1);q=e.new(.35);q.color=(.07,.58,1,1)
+    mu=t.nodes.new('ShaderNodeMath');mu.operation='MULTIPLY_ADD';mu.inputs[1].default_value=7.;mu.inputs[2].default_value=.12;l=t.links;l.new(at.outputs['Fac'],cr.inputs[0]);l.new(at.outputs['Fac'],mu.inputs[0]);l.new(cr.outputs[0],em.inputs['Color']);l.new(mu.outputs[0],em.inputs['Strength']);l.new(em.outputs[0],o.inputs[0]);return m
+def mesh(n,V,F,mats,M=None,G=None,smooth=False):
+    me=D.meshes.new(n);me.from_pydata([tuple(v) for v in V],[],F)
+    for m in mats:me.materials.append(m)
+    if M is not None:me.polygons.foreach_set('material_index',M)
+    if G is not None:a=me.attributes.new('g','FLOAT','FACE');a.data.foreach_set('value',G)
+    if smooth:me.polygons.foreach_set('use_smooth',[True]*len(F))
+    me.update();o=D.objects.new(n,me);bpy.context.collection.objects.link(o);return o
+def ring(r0,r1,x0,x1,sl=0):
+    # 六角の枠
+    V=[];F=[]
+    for k in range(6):
+        s,c=math.sin(k*math.pi/3),math.cos(k*math.pi/3)
+        for r,x in((r0,x0),(r0+sl,x1),(r1,x1),(r1,x0)):V.append((x,r*s,r*c))
+    for k in range(6):
+        a,b=k*4,((k+1)%6)*4
+        for j in range(4):F.append([a+j,a+(j+1)%4,b+(j+1)%4,b+j])
+    return V,F
+def join(*p):
+    V=[];F=[];M=[]
+    for v,f,m in p:n=len(V);V+=list(v);F+=[[n+i for i in q] for q in f];M+=[m]*len(f)
+    return V,F,M
+def bx(c,s):
+    V=[(c[0]+x*s[0]/2,c[1]+y*s[1]/2,c[2]+z*s[2]/2) for x in(-1,1) for y in(-1,1) for z in(-1,1)];return V,[[0,1,3,2],[4,6,7,5],[0,4,5,1],[2,3,7,6],[0,2,6,4],[1,5,7,3]]
+def light(loc,size,sy,pw,col,to):
+    d=D.lights.new('a','AREA');d.shape='RECTANGLE';d.size=size;d.size_y=sy;d.energy=pw;d.color=col;o=D.objects.new('a',d);bpy.context.collection.objects.link(o);o.location=loc;o.rotation_euler=(Vector(to)-Vector(loc)).to_track_quat('-Z','Y').to_euler();return o
+def build():
+    bpy.ops.wm.read_factory_settings(use_empty=True);s=bpy.context.scene;w=D.worlds.new('w');s.world=w;w.use_nodes=True;w.node_tree.nodes['Background'].inputs[0].default_value=(.012,.020,.035,1);w.node_tree.nodes['Background'].inputs[1].default_value=.5
+    X={};X['gf'],X['ge']=glass(),edge()
+    al=pbr('al',(.10,.11,.125),.30,1);dk=pbr('dk',(.02,.022,.026),.45,.3);led=pbr('led',(0,0,0),.5,0,0,(.08,.55,1),2.2);X['al'],X['dk'],X['led']=al,dk,led;X['slot']=pbr('slot',(.005,.005,.006),.6);X['tank']=pbr('tank',(.55,.10,.05),.28,0,.6);X['sen']=pbr('sen',(0,0,0),.4,0,0,(1,.06,.03),9.)
+    fr=join((*ring(R+.002,R+.022,-.006,.006,0),0),(*ring(R+.0015,R+.004,-.0078,-.0058),2),(*ring(R+.0008,R+.0026,-.002,.002),3))
+    fm=D.meshes.new('frame');fm.from_pydata(fr[0],[],fr[1]);[fm.materials.append(m) for m in(al,dk,led,X['slot'])];fm.polygons.foreach_set('material_index',fr[2]);X['frames']=[]
+    for i in range(NL):
+        o=D.objects.new(f'f{i}',fm);bpy.context.collection.objects.link(o);o.location=(LX(i),0,0);m=o.modifiers.new('b','BEVEL');m.width=.0012;m.segments=2;m.limit_method='ANGLE';X['frames'].append(o)
+        v,f=bx((LX(i),0,-R-.075),(.010,.03,.10));mesh('p',v,f,[al])
+    for y in(-.06,.06):v,f=bx((3,y,-R-.145),(6.6,.03,.03));mesh('rail',v,f,[al])
+    for i in range(7):v,f=bx((i+.02,0,-.72),(.06,.16,.96));mesh('leg',v,f,[dk])
+    v,f=bx((3,0,-1.25),(60,60,.1));fl=pbr('floor',(.030,.034,.040),.22);mesh('fl',v,f,[fl])
+    # 膜: うすい面 + 光るふち + 細い模様
+    def mem():
+        p=[([(0,*h) for h in HEX],[[0,1,2,3,4,5]],0),(*ring(R-.0016,R,-.0005,.0005),1)]
+        for k in(.33,.66):p.append((*ring(R*k-.0003,R*k+.0003,-.0003,.0003),2))
+        for k in range(6):
+            a=HEX[k];n=np.array([-a[1],a[0]])/R*.0003;p.append(([(0,*(a*.33+n)),(0,*(a*.33-n)),(0,*(a-n)),(0,*(a+n))],[[0,1,2,3]],2))
+        return join(*p)
+    V,F,M=mem();G=[{0:.0,1:.16,2:.02}[m] for m in M];X['mem']=[]
+    for i in range(NL):
+        o=mesh(f'm{i}',V,F,[X['gf'],X['ge']],[0 if m==0 else 1 for m in M],G);o.location=(LX(i),0,0);X['mem'].append(o)
+    # 野球ボール
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=rb,segments=96,ring_count=48);b=bpy.context.object;bpy.ops.object.shade_smooth();lm=pbr('leather',(.80,.77,.70),.48,0,.08);b.data.materials.append(lm);t=lm.node_tree;no=t.nodes.new('ShaderNodeTexNoise');no.inputs['Scale'].default_value=420;bu=t.nodes.new('ShaderNodeBump');bu.inputs['Strength'].default_value=.10;bu.inputs['Distance'].default_value=.0006;tc=t.nodes.new('ShaderNodeTexCoord');t.links.new(tc.outputs['Object'],no.inputs['Vector']);t.links.new(no.outputs['Fac'],bu.inputs['Height']);t.links.new(bu.outputs[0],t.nodes['Principled BSDF'].inputs['Normal'])
+    red=pbr('red',(.55,.015,.02),.5);A=.44;T=np.linspace(0,4*math.pi,1441);ph=math.pi/2-(math.pi/2-A)*np.cos(T);th=T/2+A*np.sin(2*T);P=np.c_[np.sin(ph)*np.cos(th),np.sin(ph)*np.sin(th),np.cos(ph)]
+    def tube(pts,r,m,cy=False):
+        c=D.curves.new('c','CURVE');c.dimensions='3D';c.bevel_depth=r;c.bevel_resolution=2
+        for q in pts:
+            sp=c.splines.new('POLY');sp.points.add(len(q)-1)
+            for a,z in zip(sp.points,q):a.co=(*z,1)
+            sp.use_cyclic_u=cy
+        c.materials.append(m);o=D.objects.new('c',c);bpy.context.collection.objects.link(o);o.parent=b;return o
+    tube([P[:-1]*rb*1.000],.00035,pbr('groove',(.35,.30,.25),.7),True);st=[]
+    for k in range(0,1440,13):
+        p=P[k];tg=P[(k+1)%1440]-P[k-1];tg/=np.linalg.norm(tg);sd=np.cross(p,tg)
+        for q in(-1,1):
+            z=[p+sd*q*a+tg*(a*.55) for a in(.008,.05,.10)];st.append([w/np.linalg.norm(w)*rb*h for w,h in zip(z,(1.002,1.014,1.000))])
+    tube(st,.00055,red);b.name='ball';b.rotation_mode='XYZ';X['ball']=b
+    light((3,0,1.9),7.5,.25,95,(.80,.90,1),(3,0,0));light((3,-2.6,.9),7.5,.5,70,(.35,.6,1),(3,0,0));light((1.5,2.4,.35),4,.35,26,(1,.62,.35),(2.5,0,0))
+    wm=pbr('lamp',(0,0,0),.5,0,0,(1,.55,.25),7);cm=pbr('lamp2',(0,0,0),.5,0,0,(.3,.65,1),5)
+    for i in range(16):v,f=bx((i*1.1-3,-5.5-.3*(i%3),.1+.5*(i%2)),(.05,.05,1.2));mesh('l',v,f,[cm if i%3 else wm])
+    for i in range(10):v,f=bx((i*1.3-3,5.5,.3),(.05,.05,1.3));mesh('l',v,f,[cm if i%3 else wm])
+    X['pt']=D.objects.new('pt',D.lights.new('pt','POINT'));bpy.context.collection.objects.link(X['pt']);X['pt'].data.color=(.25,.72,1);X['pt'].data.shadow_soft_size=.02
+    c=D.cameras.new('cam');co=D.objects.new('cam',c);bpy.context.collection.objects.link(co);s.camera=co;c.dof.use_dof=True;c.clip_start=.005;X['cam']=co;X['sh']=None
+    s.render.engine='CYCLES';cy=s.cycles;cy.device='CPU';cy.use_denoising=True;cy.denoiser='OPENIMAGEDENOISE';cy.max_bounces=4;cy.diffuse_bounces=1;cy.glossy_bounces=2;cy.transmission_bounces=2;cy.transparent_max_bounces=40;cy.caustics_reflective=cy.caustics_refractive=False;cy.sample_clamp_indirect=3;cy.use_adaptive_sampling=True;cy.adaptive_threshold=.06;cy.adaptive_min_samples=6
+    s.render.image_settings.file_format='OPEN_EXR';s.render.image_settings.color_depth='16';s.render.use_persistent_data=True;return X
+def setcam(X,p,q,lens,fo,fs=4):
+    c=X['cam'];c.location=p;c.rotation_euler=(Vector(q)-Vector(p)).to_track_quat('-Z','Y').to_euler();c.data.lens=lens;c.data.dof.focus_distance=max(.03,(Vector(fo)-Vector(p)).length);c.data.dof.aperture_fstop=fs
+def state(X,t,showball=True,lit=None):
+    x,v=ball(t);b=X['ball'];b.hide_render=not showball
+    for c in b.children:c.hide_render=not showball
+    b.location=(x,0,0 if t<=TS else -4.9*(t-TS)**2);b.rotation_euler=(.5,-min(t,TS)*95,.35)
+    for i,o in enumerate(X['mem']):
+        o.hide_render=(showball and t>=TC[i]-.00005) or (lit is not None and lit(i)<=0) or (showball and LX(i)>x+1.6)
+    if X['sh']:me=X['sh'].data;D.objects.remove(X['sh']);D.meshes.remove(me);X['sh']=None
+    k=[i for i in range(NL) if 0<=t-TC[i]<.03] if showball else [];e=sum(math.exp(-(t-TC[i])/.0022) for i in k);X['pt'].location=(x-.055,0.02,.045);X['pt'].data.energy=.55*min(e,1.4)
+    if showball:
+        V,F,M,G=shards(t)
+        if V:X['sh']=mesh('sh',np.concatenate(V),F,[X['gf'],X['ge']],M,G)
+ez=lambda u:u*u*(3-2*u)
+# 場面: (コマ数, 開始の時刻, 何分の1の速さ)
+SH=dict(A=(100,-.004,60),B=(84,.078,60),C=(84,.1578,600),D=(110,.262,30),E=(96,0,1),F=(130,.020,160),G=(84,0,1))
+def shot(X,n,k):
+    N,t0,sl=SH[n];u=k/(N-1);t=t0+k/FPS/sl
+    if n=='D' and t>TS:pass
+    if n in'EG':
+        for i,o in enumerate(X['frames']):o.hide_render=n=='E' and i>0
+        state(X,0,False,(lambda i:i==0 and u>.45) if n=='E' else (lambda i:i<(u*1.25-.05)*60))
+        if n=='E':setcam(X,(-.33+.03*u,-.42+.05*u,.13),(.05,-.05,-.005),32,(.05,-.02,0),8)
+        else:e=ez(u);setcam(X,(-.75+.25*e,-1.15+.5*e,.55-.2*e),(1.5,0,-.05),28,(.9,0,0),8)
+        return 0
+    x,_=ball(max(t,0))
+    if n=='F':
+        cu=next(i for i in range(NL) if TC[i]>t);state(X,t,True,lambda i:i<cu+4);setcam(X,(x-.52,-.78,.34),(x+.16,0,-.01),32,(x,0,0),8);return t
+    state(X,t) if t>=0 else state(X,0)
+    if t<0:x=40*t;X['ball'].location.x=x
+    j=.0018*math.exp(-((t*1000)%2.6)/1.2) if n in'AB' else 0;r=np.random.default_rng(k);q=r.normal(0,1,3)*j
+    if n=='A':setcam(X,(x-.36+.07*u+q[0],-.050+.03*u+q[1],.052-.01*u+q[2]),(x+.30,.004,-.004),24,(x,0,0),5)
+    if n=='B':setcam(X,(x+.62-.12*u+q[0],.030+q[1],.035+q[2]),(x-.1,0,0),26,(x,0,0),4)
+    if n=='C':c=LX(44);setcam(X,(c-.083+.012*u,-.205,.045),(c-.004,0,.0),25,(c-.012,-.02,0),6)
+    if n=='D':c=LX(59);w=ez(min(1,u*1.3));setcam(X,(c-.50+.21*w,-.30+.02*w,.11-.03*w),(c-.05,0,.0),34,(x,0,0),5)
+    return t
+TB_=int(os.environ.get('TBM','40'))
+if __name__=='__main__':
+    n,a,b=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]);st=int(sys.argv[4]) if len(sys.argv)>4 else 1;W=int(sys.argv[5]) if len(sys.argv)>5 else 1280;sp=int(sys.argv[6]) if len(sys.argv)>6 else 40
+    X=build();s=bpy.context.scene;s.render.resolution_x=W;s.render.resolution_y=W*9//16;s.render.resolution_percentage=100;s.cycles.samples=sp;s.cycles.transparent_max_bounces=TB_;s.cycles.max_bounces=3
+    for k in range(a,min(b,SH[n][0]),st):
+        f=L+f'bar/{n}{k:03d}.exr'
+        if os.path.exists(f):continue
+        z=time.time();shot(X,n,k);s.render.filepath=f;bpy.ops.render.render(write_still=True);print(round(z0:=time.time()-z,1),'RENDER',n,k,round(time.time()-z,1),flush=True)
