@@ -18,10 +18,20 @@ wind=lambda d,a=200,b=1600:F(r.standard_normal(len(T(d))),a,b)*np.minimum(T(d)/.
 shot=sw(95,60,.6,12)+nz(.6,350,5000,28)*1.2
 E=dict(clack=lambda:nz(.08,900,6000,55),pop=lambda:sw(320,1100,.09,18),ding=lambda:tone(1318,.9,5,(1,.4,.2)),thud=lambda:sw(150,45,.35,9)+nz(.35,80,900,30)*.3,hit=lambda:sw(90,42,1.4,3)+nz(1.4,300,4000,14)*.8+tone(1046,1.4,3,(.2,.1,.1)),
  shot=lambda:shot,egg=lambda:np.concatenate([nz(.05,1500,9000,40),nz(.06,900,7000,45)*.7,nz(.35,300,3500,14)*.5]),blackout=lambda:np.concatenate([nz(.06,200,7000,30)*1.5,sw(220,28,1.1,2.2)*.6]),tick=lambda:np.concatenate([nz(.09,2500,9000,90)]*5),brass=lambda:sum(tone(f,.9,3,(1,.6,.45,.3,.2)) for f in(261.6,329.6,392,523.3)),win=lambda:np.concatenate([sum(tone(f*k,.16 if j<2 else .9,3,(1,.6,.4,.2)) for f in(261.6,329.6,392)) for j,k in enumerate((1,1.122,1.335))]),
- panel=lambda:tone(1180,.5,9,(1,0,.4)),whoosh=lambda:nz(.35,500,5000,5,.12),paw=lambda:np.concatenate([np.zeros(int(.2*sr)),sw(190,90,.12,30)+nz(.12,150,900,45)*.5]),sizzle=lambda:F(r.standard_normal(int(2.2*sr)),3000,11000)*np.minimum(T(2.2)/.3,1)*(.7+.3*np.sin(2*np.pi*3*T(2.2))),hush=lambda:wind(1.5,120,500))
-G=dict(hit=.5,shot=.55,egg=.5,blackout=.5,win=.22,brass=.25,paw=.28,sizzle=.10,hush=.06,thud=.4,panel=.2,ding=.16,tick=.12)
+ panel=lambda:tone(1180,.5,9,(1,0,.4)),whoosh=lambda:nz(.35,500,5000,5,.12),paw=lambda:np.concatenate([np.zeros(int(.2*sr)),sw(190,90,.12,30)+nz(.12,150,900,45)*.5]),sizzle=lambda:F(r.standard_normal(int(2.2*sr)),3000,11000)*np.minimum(T(2.2)/.3,1)*(.7+.3*np.sin(2*np.pi*3*T(2.2))),hush=lambda:wind(1.3,120,500),lights=lambda:sum(np.pad(tone(700+9*i,.25,16,(1,0,.3)),(int((.3+i*.055)*sr),int((60-i)*.055*sr)))[:int(3.6*sr)] for i in range(60)),fling=lambda:np.concatenate([nz(.9,150,3000,2.2,.02)]),frontstop=lambda:np.concatenate([np.zeros(int(.75*sr)),wind(2.85,200,2600)]))
+G=dict(lights=.2,fling=.6,frontstop=.3,hit=.5,shot=.55,egg=.5,blackout=.5,win=.22,brass=.25,paw=.28,sizzle=.10,hush=.06,thud=.4,panel=.2,ding=.16,tick=.12)
 for l in LN:
     if not l['fx']:continue
+    if l['fx'].startswith('stack:'):
+        # 盾が割れる音: 球が1枚ずつ通る時刻に、弱くなるほど低く大きく間をあけて鳴らす
+        A_,B_,D_=map(float,l['fx'].split(':')[1:]);P=tl['stack'];add(fx,wind(D_,90,700),l['at'],.22)
+        for i in range(60):
+            j=next((j for j,p in enumerate(P) if p[0]>=(i+.5)*.1),None)
+            if j is None or not A_<=j*5e-4<=B_:continue
+            tt=l['at']+(j*5e-4-A_)/(B_-A_)*D_;ve=P[j][1]/40;f0=1500+900*ve+120*(i%5);g=.30-.10*ve
+            x=nz(.35,2200,12000,16)*.8+tone(f0,.35,11,(.5,.0,.35))+tone(f0*1.47,.35,14,(.3,))+np.pad(sw(160,60,.18,18)*.9,(0,len(T(.35))-len(T(.18))));add(fx,x,tt,g)
+            if i==58:add(fx,sw(80,38,1.6,2.5),tt+.25,.5)
+        continue
     n,_,o=l['fx'].partition('@');a=l['at'];t=a+float(o or 0);d=l['end']-a
     if not o and l.get('t0'):t=a+.02
     if n=='fly':add(fx,wind(d),a,.16)
@@ -36,7 +46,7 @@ m=lambda n:440*2**((n-69)/12);br=ld('Briefing')*np.array([1.12,.85]);zs=[]
 for l in LN:
     if zs and zs[-1][2]==l['b']:zs[-1][1]=l['end']
     else:zs.append([l['at'],l['end'],l['b']])
-OFF=dict(brief=0,brief2=11,brief3=14,idea=23,grand=20);prog=[(60,64,67),(57,60,64),(65,69,72),(67,71,74)]
+OFF=dict(brief=0,brief2=11,brief3=14,idea=23,grand=22);prog=[(60,64,67),(57,60,64),(65,69,72),(67,71,74)]
 for a,b,k in zs:
     n=int((b-a)*sr);z=np.zeros((n,2))
     def put(x,t,g):i=int(t*sr);x=x[:max(0,n-i)];z[i:i+len(x)]+=(x*g)[:,None]
