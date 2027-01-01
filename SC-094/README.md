@@ -4,3 +4,7 @@
 - 台本：`video/episodes/SC-094/script.json`、投稿用の文章と出典：同じ場所の `post.md`
 - 今回足した部品：`chars.js` の mozart / kotatsu / portal / sheet、`tts.py` の歌声（`"sing"`）、手紙風の字幕（`scenes.js` の mcap）
 - 曲は `sound.py` で作ったオリジナル
+
+## 3話版（SC-094-1〜3）
+- 1話 YOASOBI、2話 Ado、3話 Mrs. GREEN APPLE。BGMは入れず、投稿のときにYouTubeの「サウンドを追加」で付ける
+- `scenes.js` と `sound.py` は3話とも同じ中身。直すときは3つとも直す。台本にあるセリフの場面だけが出る
