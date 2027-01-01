@@ -46,6 +46,7 @@ for l in LN:
         add(fx,sw(170,52,.5,8)+nz(.5,100,900,16)*.5,q,.5);add(fx,sum(np.pad(nz(.09,1200,8500,38)*(1-.1*j),(int(.055*j*sr),int(.055*(7-j)*sr))) for j in range(8)),q+.01,.5);add(fx,nz(1.1,250,2200,3.2,.05),q+.12,.22)
         continue
     n,_,o=l['fx'].partition('@');a=l['at'];t=a+float(o or 0);d=l['end']-a
+    if l['v'][0]=='plasma' and l['v'][1]['k']==2:add(fx,wind(d+.5,150,1400),a-.3,.2)
     if l['v'][0]=='show' and l['v'][1]['k']:add(fx,wind(d,200,2200),a,.13)
     if not o and l.get('t0'):t=a+.02
     if n=='fly':add(fx,wind(d),a,.16)
