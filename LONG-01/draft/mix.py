@@ -1,0 +1,66 @@
+# 下書き用の音。 python mix.py <出力フォルダ> <ChatGPT素材のフォルダ>  （素材の音は仮。本番で差し替える）
+import sys,json,numpy as np,soundfile as sf
+from scipy.signal import butter,sosfilt
+O,BS=sys.argv[1:3];tl=json.load(open(O+'/timeline.json'));sr=48000;N=int(tl['dur']*sr);r=np.random.default_rng(3);LN=tl['lines']
+F=lambda x,a,b=None:sosfilt(butter(2,[a,b] if b else a,'band' if b else 'low',fs=sr,output='sos'),x,axis=0)
+T=lambda d:np.arange(int(d*sr))/sr
+tone=lambda f,d,dec=6,h=(1,):sum(g*np.sin(2*np.pi*f*(i+1)*T(d)) for i,g in enumerate(h))*np.exp(-dec*T(d))*np.minimum(T(d)/.004,1)
+nz=lambda d,a,b,dec,at=.003:F(r.standard_normal(len(T(d))),a,b)*np.exp(-dec*T(d))*np.minimum(T(d)/at,1)
+def sw(a,b,d,dec):t=T(d);return np.sin(2*np.pi*np.cumsum(a*(b/a)**(t/d))/sr)*np.exp(-dec*t)
+def ld(f):return sf.read(f'{BS}/{f}.wav')[0]
+fx=np.zeros((N,2));mu=np.zeros((N,2));vo=np.zeros(N)
+def add(b,x,t,g=1.,nm=True):
+    i=int(t*sr);x=x if x.ndim==2 else np.stack([x,x],1)
+    if nm:x=x/np.abs(x).max()
+    x=x[:max(0,N-i)];b[i:i+len(x)]+=x*g
+fly=ld('Flyby')[:int(1.5*sr),::-1];sh=ld('Shield');sh=sh*np.interp(np.arange(len(sh))/sr,[0,4.7,5.6,8],[1,1,0,0])[:,None]
+wind=lambda d,a=200,b=1600:F(r.standard_normal(len(T(d))),a,b)*np.minimum(T(d)/.4,1)*np.minimum((d-T(d))/.3,1)
+shot=sw(95,60,.6,12)+nz(.6,350,5000,28)*1.2
+E=dict(clack=lambda:nz(.08,900,6000,55),pop=lambda:sw(320,1100,.09,18),ding=lambda:tone(1318,.9,5,(1,.4,.2)),thud=lambda:sw(150,45,.35,9)+nz(.35,80,900,30)*.3,hit=lambda:sw(90,42,1.4,3)+nz(1.4,300,4000,14)*.8+tone(1046,1.4,3,(.2,.1,.1)),
+ shot=lambda:shot,egg=lambda:np.concatenate([nz(.05,1500,9000,40),nz(.06,900,7000,45)*.7,nz(.35,300,3500,14)*.5]),blackout=lambda:np.concatenate([nz(.06,200,7000,30)*1.5,sw(220,28,1.1,2.2)*.6]),tick=lambda:np.concatenate([nz(.09,2500,9000,90)]*5),brass=lambda:sum(tone(f,.9,3,(1,.6,.45,.3,.2)) for f in(261.6,329.6,392,523.3)),win=lambda:np.concatenate([sum(tone(f*k,.16 if j<2 else .9,3,(1,.6,.4,.2)) for f in(261.6,329.6,392)) for j,k in enumerate((1,1.122,1.335))]),
+ panel=lambda:tone(1180,.5,9,(1,0,.4)),whoosh=lambda:nz(.35,500,5000,5,.12),paw=lambda:np.concatenate([np.zeros(int(.2*sr)),sw(190,90,.12,30)+nz(.12,150,900,45)*.5]),sizzle=lambda:F(r.standard_normal(int(2.2*sr)),3000,11000)*np.minimum(T(2.2)/.3,1)*(.7+.3*np.sin(2*np.pi*3*T(2.2))),hush=lambda:wind(1.5,120,500))
+G=dict(hit=.5,shot=.55,egg=.5,blackout=.5,win=.22,brass=.25,paw=.28,sizzle=.10,hush=.06,thud=.4,panel=.2,ding=.16,tick=.12)
+for l in LN:
+    if not l['fx']:continue
+    n,_,o=l['fx'].partition('@');a=l['at'];t=a+float(o or 0);d=l['end']-a
+    if not o and l.get('t0'):t=a+.02
+    if n=='fly':add(fx,wind(d),a,.16)
+    elif n in('pass','pass2','pass3'):
+        # 球が卵の横を通る時刻に合わせる（映像のコマから計算）
+        k=dict(**{'pass':(226-162)/(238-162),'pass2':(226-48)/(238-48)}).get(n);p=a+(d*k if k else 64.5/24);add(fx,fly,p-.329,.55);add(fx,wind(d),a,.13)
+    elif n=='shield':add(fx,sh,a+231/24-198/24-2.43,.75)
+    elif n=='launch':add(fx,shot,a,.7);add(fx,wind(d),a,.15)
+    else:add(fx,E[n](),t,G.get(n,.2))
+# 音楽: 区間ごとに。pop=軽い曲(合成) night=静かな音 brief系=ChatGPTのBriefing
+m=lambda n:440*2**((n-69)/12);br=ld('Briefing')*np.array([1.12,.85]);zs=[]
+for l in LN:
+    if zs and zs[-1][2]==l['b']:zs[-1][1]=l['end']
+    else:zs.append([l['at'],l['end'],l['b']])
+OFF=dict(brief=0,brief2=11,brief3=14,idea=23,grand=20);prog=[(60,64,67),(57,60,64),(65,69,72),(67,71,74)]
+for a,b,k in zs:
+    n=int((b-a)*sr);z=np.zeros((n,2))
+    def put(x,t,g):i=int(t*sr);x=x[:max(0,n-i)];z[i:i+len(x)]+=(x*g)[:,None]
+    if k=='none':continue
+    if k in OFF:
+        x=br[int(OFF[k]*sr):];x=x[:n];z[:len(x)]=x*(1.3 if k in('grand','idea') else .85)
+    elif k=='pop':
+        q=60/118;i=0
+        while i*q/4<b-a:
+            c=prog[(i//16)%4];s=i%16;t=i*q/4
+            if s in(0,6,10):put(tone(m(c[0]-24),.3,8,(1,.35,.1)),t,.10)
+            if s in(0,3,6,8,11,14):put(tone(m(c[(s*5+i//16)%3]+(12 if s%4==3 else 0)),.35,12,(1,0,0,.35)),t,.055)
+            if s%8==4:put(nz(.06,2000,8000,60),t,.05)
+            i+=1
+    elif k=='night':
+        for j,t in enumerate(np.arange(0,b-a,1.5)):
+            c=prog[(j//2)%4];put(tone(m(c[j%3]),2.6,1.6,(1,.25,.08)),t,.07);put(tone(m(c[0]-12),2.8,1.3,(1,.2)),t,.05) if j%2==0 else None
+    f=min(.12,(b-a)/4);z*=np.interp(np.arange(n)/sr,[0,f,b-a-.08,b-a],[0 if k!='pop' else .6,1,1,0])[:,None];i=int(a*sr);z=z[:N-i];mu[i:i+len(z)]+=z
+for l in LN:
+    if 'cap' in l:
+        x,_=sf.read(f"{O}/voice/{l['i']}.wav");ac=x[np.abs(x)>.02];x=np.tanh(x/np.sqrt((ac**2).mean())*.15*1.5)/1.5;i=int(l['t0']*sr);x=x[:N-i];vo[i:i+len(x)]+=x
+e=F(np.abs(vo),5);dk=np.clip(e/.05,0,1)[:,None];mu*=1-.58*dk;fx*=1-.35*dk;mix=mu*.9+fx*.62+vo[:,None]
+import pyloudnorm as pl
+M=pl.Meter(sr);mix*=10**((-15-M.integrated_loudness(mix))/20);p=np.abs(mix).max(1);nd=np.minimum(1,.8/np.maximum(p,1e-9))
+from scipy.ndimage import minimum_filter1d,uniform_filter1d
+mix*=uniform_filter1d(minimum_filter1d(nd,481),241)[:,None];sf.write(O+'/mix.wav',mix,sr)
+v=dk[:,0]>.8;R=lambda a:20*np.log10(np.sqrt(np.mean(a**2))+1e-9);print('LUFS %.1f 最大 %.1f 声との差 %.1fdB'%(M.integrated_loudness(mix),20*np.log10(np.abs(mix).max()),R(vo[v])-R((mu*.9+fx*.62)[v])))

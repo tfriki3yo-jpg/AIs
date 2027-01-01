@@ -1,0 +1,11 @@
+// node render.mjs <出力フォルダ> stills 1,2,3 | video 並列数 [開始コマ-終了コマ]
+import http from 'http';import fs from 'fs';import path from 'path';import {createRequire} from 'module';
+const require=createRequire(import.meta.url);let pw;try{pw=require('playwright')}catch{pw=require('/opt/node22/lib/node_modules/playwright')}
+const D=import.meta.dirname,[O,mode,arg,rg]=process.argv.slice(2),ST=path.resolve(D,'../../SC-095/video/studio'),FPS=12;
+const mt={'.js':'text/javascript','.html':'text/html','.css':'text/css','.json':'application/json','.woff2':'font/woff2','.jpg':'image/jpeg'};
+const srv=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0]);const f=u==='/'?D+'/index.html':u.startsWith('/draft/')?D+u.slice(6):u.startsWith('/out/')?O+u.slice(4):ST+u;if(u.includes('..')||!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':mt[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)}).listen(0);
+await new Promise(r=>srv.on('listening',r));const tl=JSON.parse(fs.readFileSync(O+'/timeline.json'));
+async function open(){const b=await pw.chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:{width:1280,height:720}});p.on('pageerror',e=>{console.log('PE',e.stack);process.exit(1)});p.on('console',m=>m.type()==='error'&&console.log('E',m.text()));await p.goto(`http://localhost:${srv.address().port}/`);await p.waitForFunction('window.ready',null,{timeout:90000});return[b,p]}
+const shot=async(p,t)=>Buffer.from(await p.evaluate(t=>window.renderFrame(t),t),'base64');
+const st=mode==='stills',d=O+(st?'/stills':'/frames');fs.mkdirSync(d,{recursive:true});let L=st?arg.split(',').map(Number):Array.from({length:Math.round(tl.dur*FPS)},(_,i)=>i);if(rg){const[a,b]=rg.split('-').map(Number);L=L.filter(i=>i>=a&&i<=b)}
+let n=0;const t0=Date.now();await Promise.all(Array.from({length:st?3:+arg},async()=>{const[b,p]=await open();while(n<L.length){const k=n++,f=L[k];fs.writeFileSync(`${d}/${st?f.toFixed(1).padStart(5,'0'):String(f).padStart(5,'0')}.jpg`,await shot(p,st?f:f/FPS));if(!st&&k%300===0)console.log(k,L.length,((Date.now()-t0)/1000).toFixed(0)+'s')}await b.close()}));srv.close();
