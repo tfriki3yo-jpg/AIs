@@ -35,7 +35,7 @@ def build():
     X.w=mb('white',mat('white_',(.99,.985,.95),.03,.96,.0,ior=1.34,coat=.3),.0006);X.hw=D.objects['white']
     bpy.ops.mesh.primitive_uv_sphere_add(radius=.0118,segments=64,ring_count=48);X.hy=bpy.context.object;bpy.ops.object.shade_smooth();X.hy.data.materials.append(mat('yolk_',(1.,.30,.006),.12,0,.35,coat=1.))
     X.wp=[]
-    for i in range(16):
+    for i in range(0):   # 白身のしずく。黄身の前で黒い目のように見えるので、0個にした（元は16個）
         g=r.random(8);a=(i+g[0]*.6)/16*6.283;X.wp.append(dict(p=X.im*.55,v=np.array([-(.5+.6*g[1]),math.cos(a)*(1.0+.9*g[2]),math.sin(a)*(1.0+.9*g[3])+.2]),d=.0012+.0015*g[4],r=.0012+.0016*g[5]))
     L_=D.lights.new('warm','AREA');L_.size=.25;L_.energy=2.2;L_.color=(1,.86,.68);lo=D.objects.new('warm',L_);sc.collection.objects.link(lo);lo.location=X.c+np.array([-.32,-.35,.30]);lo.rotation_euler=(Vector(X.c)-lo.location).to_track_quat('-Z','Y').to_euler();return X
 def state(X,k):
