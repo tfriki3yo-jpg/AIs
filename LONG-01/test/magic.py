@@ -76,7 +76,7 @@ def state(X,k):
     X['dy']=[];r=np.random.default_rng(7);a=max(0,t);g=min(1,max(0,(t+.16)/.16));g=1-(1-g)**3
     X['mem'][0].scale=(K*g+1e-4,)*3;X['mem'][0].rotation_euler=(.10*t,0,0)
     for j,(q,sc) in enumerate(X['lay']):q.scale=(K*sc*g+1e-4,)*3;q.rotation_euler=((-1)**j*.5*t,0,0)
-    head=-.012 if t>=0 else -.012+t*9;xs=np.linspace(-5,head,420);ph=t*26
+    head=-.012 if t>=0 else max(-4.9,-.012+t*9);xs=np.linspace(-5,head,420);ph=t*26
     wob=lambda f,s:np.sin(xs*f-ph+s)
     R=.060+.0030*wob(7,0);R*=np.clip((head-xs)/.05,.0,1)**.5 if t<0 else 1+.55*np.exp(-(head-xs)/.05)
     X['dy'].append(curves('beam',[(np.c_[xs,.006*wob(9,.4),.006*wob(11,2.)],R)],X['bl']));H=[];V=[]
