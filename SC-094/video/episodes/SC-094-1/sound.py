@@ -29,6 +29,11 @@ def cues():
     sfx('shutter',A('4c')-.1,.22);sfx('boing',A('4d')-.1,.28)
     for k in range(22):sfx('zipper',A('4g')-.05+k*.05,.05)
     sfx('whoosh',A('4g')+.1,.25);sfx('pop',A('4g')+.2,.12)
+    for a,z,g in((A('2a'),A('2b')-.1,.05),(A('2j')-.1,tl['dur'],.03)):
+        if a<1e8:
+            n=z-a;y=FX['cheer'](n);put(y*np.minimum((n-T(n))/.15,1),a,g)
+            for k in range(int(n*2.3)):sfx('clack',a+k/2.3,.05)
+    sfx('whoosh',A('2l')-.1,.28);sfx('boing',A('2l')+.3,.26);sfx('ding',A('2l')+.35,.14);sfx('whoosh',A('2m')-.1,.2);sfx('sad',A('2n')+.9,.05)
     sfx('boing',A('2h')-.1,.24);sfx('sad',A('2i')+.05,.07);sfx('ding',A('2j')-.05,.12);sfx('clack',A('2j')+.85,.16);sfx('whoosh',A('3l')-.1,.16);sfx('boing',A('4x')-.05,.14)
     sfx('sniff',Z('5b')+.08,.16) # 息を吸う
     # 沈黙：部屋のごく小さな環境音だけを敷く（ぶつ切れに聞こえないように）

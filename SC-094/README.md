@@ -6,5 +6,5 @@
 - 曲は `sound.py` で作ったオリジナル
 
 ## 3話版（SC-094-1〜3）
-- 1話 YOASOBI、2話 Ado、3話 Mrs. GREEN APPLE。BGMは入れず、投稿のときにYouTubeの「サウンドを追加」で付ける
-- `scenes.js` と `sound.py` は3話とも同じ中身。直すときは3つとも直す。台本にあるセリフの場面だけが出る
+- 1話 YOASOBI「アイドル」（ステージの場面あり）、2話 Ado、3話 Mrs. GREEN APPLE。BGMは入れず、投稿のときにYouTubeの「サウンドを追加」で付ける
+- `scenes.js` と `sound.py` は、2話と3話が同じ中身。1話はステージと踊りを足した別の版。台本にあるセリフの場面だけが出る
