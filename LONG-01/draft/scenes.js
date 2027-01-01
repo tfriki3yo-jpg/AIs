@@ -124,7 +124,7 @@ const cg=async(p,T,d,t)=>{const[N,t0,sl]=CGD[p.s],kk=clamp(p.hud||p.s==='A'||p.s
  if(p.lab){const g=x.createLinearGradient(0,800,0,1080);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.6)');x.fillStyle=g;x.fillRect(0,780,1920,300)}
  if(p.lab===1)call('まん中は、空っぽ',970,440,600,300,pop(T,1.6));
  if(p.lab===2){call('細いすき間',1160,700,1290,820,pop(T,.3));for(let i=0;i<14;i++){const u=(t*1.5+i/14)%1,q=i*2.4,a=970+165*Math.sin(q),b=440+260*Math.cos(q);x.globalAlpha=(1-u)*.9;arrow([a-u*330,b+u*60+(440-b)*u*.55],[a-u*330-70,b+u*60+12+(440-b)*u*.55],'#bfefff',7);x.globalAlpha=1}tx('風',470,560,{f:DL(90),c:CY})}
- if(p.lab===3)call('LED　1枚に42個',1120,395,1330,300,pop(T,.8),CY);
+ if(p.lab===3)call('LED　1枚に42個',1092,395,1330,300,pop(T,.8),CY);
  if(p.lab===4)tx('球の近くだけ、順番に吹く',960,130,{f:DL(70),c:YE,k:pop(T,.3)});
  if(p.hud){const q=Math.max(0,t0+kk/24/sl),[X,V]=sx(q),n2=TB.filter(v=>q<v).length,nn=p.s==='D'&&q>.424?1:n2,kh=Math.round(V*3.6);tx(`${kh}`,420,775,{f:DL(170),c:kh<40?RD:YE,al:'right'});tx('km/h',440,800,{f:DL(64),al:'left'});tx('残り',1350,800,{f:DL(64),al:'right'});tx(`${nn}`,1660,775,{f:DL(170),c:nn<10?RD:CY,al:'right'});tx('枚',1680,800,{f:DL(64),al:'left'});if(q<.425)tx(`約${sl}分の1の速さ｜計算どおりの減り方（途中は省略）`,960,970,{f:NB(34)})}
  if(p.s==='H')tx('約100分の1の速さ｜球の速さは計算、割れ方は演出',1870,110,{f:NB(30),al:'right'});else if(p.hud||p.s!=='E')tx('理想の計算｜飛び散る破片と音は演出',1870,110,{f:NB(28),al:'right'})};
