@@ -1,0 +1,659 @@
+{
+  "A1_Shield_Single.wav": {
+    "sources": [
+      "A1_Shield_Single.wav"
+    ],
+    "sha256": "ff2491d3e3e721372c7bdd3692c886284c417d90872f003921c82905fb4b5d64"
+  },
+  "A2_Shield_Fail.wav": {
+    "sources": [
+      "A2_Shield_Fail.wav"
+    ],
+    "sha256": "432c3dc00289be2098a69c032a784f5de927435dd5ed531a8432f176135fda31"
+  },
+  "A3/Lock.wav": {
+    "sources": [
+      "A3/Lock.wav"
+    ],
+    "sha256": "47530068d3c94b7fd4cb7e6af3e63d369167060221fc9105a3bbabde917d2d06"
+  },
+  "A3/Plate_01.wav": {
+    "sources": [
+      "A3/Plate_01.wav"
+    ],
+    "sha256": "b94cfcc55a11fc8bd895d07ce59271df298397c5241cff2002c9cb752c601237"
+  },
+  "A3/Plate_02.wav": {
+    "sources": [
+      "A3/Plate_02.wav"
+    ],
+    "sha256": "a2a80a6a0a2ee498abe6a59fe6cd4f909d3440905a4a79c6f16732b195df3915"
+  },
+  "A3/Plate_03.wav": {
+    "sources": [
+      "A3/Plate_03.wav"
+    ],
+    "sha256": "e99170ebdc2b0417024a16f109b3aa025056a9b95aae67113978b25547c47440"
+  },
+  "A3/Plate_04.wav": {
+    "sources": [
+      "A3/Plate_04.wav"
+    ],
+    "sha256": "585e93d11c1f00444b019d5e421df54a94cc12fa79ac60da9fbfc0c75291dd69"
+  },
+  "A3/Plate_05.wav": {
+    "sources": [
+      "A3/Plate_05.wav"
+    ],
+    "sha256": "a9d82e4e417e3a6950c19899da77f30a594bc1bfc7641c9f664ed870b3cd178d"
+  },
+  "A3/Plate_06.wav": {
+    "sources": [
+      "A3/Plate_06.wav"
+    ],
+    "sha256": "4388766ac620cfbacb174f4e1a3f9b53f78e83c0c83b1952a8c9f690893c1638"
+  },
+  "A3/Plate_07.wav": {
+    "sources": [
+      "A3/Plate_07.wav"
+    ],
+    "sha256": "979f2543f19b4bc594e71117e7abf29db2fa6b2dd27284b72dfd41b6e666bdb0"
+  },
+  "A3_Shield_v2.wav": {
+    "sources": [
+      "A3_Shield_v2.wav"
+    ],
+    "sha256": "7a2d464b2d576467724ff770c6c1cfc2c336dc570f7b5f61926380e1a85e1e31"
+  },
+  "A4_Tension_Bed.wav": {
+    "sources": [
+      "chunks/A4_Tension_Bed.wav.00",
+      "chunks/A4_Tension_Bed.wav.01"
+    ],
+    "sha256": "7bc0b7f23552633e66d8cff48fd89ec081a47ca57d92dda2ffa8234f5c3e92e7"
+  },
+  "A5_Success.wav": {
+    "sources": [
+      "A5_Success.wav"
+    ],
+    "sha256": "118afe96613b6d6b6f314edbbe697fcc074cab1a6663c8e2a1d30bbfcf6df0ac"
+  },
+  "A6/Fast.wav": {
+    "sources": [
+      "A6/Fast.wav"
+    ],
+    "sha256": "53c7fcff7713caf56797017ec6c913e44845d5aff2bdc067e7641b2cb04080e0"
+  },
+  "A6/Heavy.wav": {
+    "sources": [
+      "A6/Heavy.wav"
+    ],
+    "sha256": "de0ac070935ca3ed8c643aff3399b8dcb00ae04857d460d7702f2722a8d4aae1"
+  },
+  "A6/Light.wav": {
+    "sources": [
+      "A6/Light.wav"
+    ],
+    "sha256": "31b73d333104b9f53f5431deb4fe80061603809737c42c4a874e90ec0aaf0290"
+  },
+  "A7/Egg_Crack_1.wav": {
+    "sources": [
+      "A7/Egg_Crack_1.wav"
+    ],
+    "sha256": "c2842dc80bf1f68072ee908d6987677bcb6bec5d25e0f0e597f84cbfc8e1e8b9"
+  },
+  "A7/Egg_Crack_2.wav": {
+    "sources": [
+      "A7/Egg_Crack_2.wav"
+    ],
+    "sha256": "e3c96f16eab050698e2c914cebd72d5d9777802bbaf0752260d831f5e6f8d102"
+  },
+  "A7/Egg_Crack_3.wav": {
+    "sources": [
+      "A7/Egg_Crack_3.wav"
+    ],
+    "sha256": "5a245764c39d58385897aa5ff4ad91580c1d9cfadbbf9ba8f505f381b5527128"
+  },
+  "A7/Egg_Crack_4.wav": {
+    "sources": [
+      "A7/Egg_Crack_4.wav"
+    ],
+    "sha256": "692f67b5775a19e72589d8b99ce704565f13101460347e9eefc9bdfa23ab7d68"
+  },
+  "B1_Hook.wav": {
+    "sources": [
+      "B1_Hook.wav"
+    ],
+    "sha256": "8da62eb9965955a1e4b16b2605ec7b23c2142409dec65eaf0ed419394cd78eef"
+  },
+  "B2_Research.wav": {
+    "sources": [
+      "chunks/B2_Research.wav.00",
+      "chunks/B2_Research.wav.01",
+      "chunks/B2_Research.wav.02",
+      "chunks/B2_Research.wav.03"
+    ],
+    "sha256": "8968761081fde9beb3a75db83ce175069ddf51c4d2ef59896472371a7aee6871"
+  },
+  "B3_Briefing_Alt.wav": {
+    "sources": [
+      "chunks/B3_Briefing_Alt.wav.00",
+      "chunks/B3_Briefing_Alt.wav.01"
+    ],
+    "sha256": "8371254841e2e487a2eabc3da8506bba8f524d127bad4b04c7de43a4074841fa"
+  },
+  "B4_Too_Much_Joy.wav": {
+    "sources": [
+      "B4_Too_Much_Joy.wav"
+    ],
+    "sha256": "a66334ce72f6ab49c451d63345d23f3f33273c34b10be0b9685bf80ad4d0b0c2"
+  },
+  "B5_Blackout.wav": {
+    "sources": [
+      "B5_Blackout.wav"
+    ],
+    "sha256": "56c28528f47ebb98f53d7d3b5d997b7e9544aa0a186dbd45c0e0cb9837f40b1c"
+  },
+  "B6_Night.wav": {
+    "sources": [
+      "chunks/B6_Night.wav.00",
+      "chunks/B6_Night.wav.01",
+      "chunks/B6_Night.wav.02"
+    ],
+    "sha256": "d1febef867962dab9b829e276cb924e5f78fc0790ce4b8550651f9a4dd672aa6"
+  },
+  "B7_Ultrasound.wav": {
+    "sources": [
+      "B7_Ultrasound.wav"
+    ],
+    "sha256": "2e28caf6891275e1ff1330fd0b4d77d0dbd50ffd80e954a49dfe6efd72d8ee84"
+  },
+  "Barrier/Barrier_01.wav": {
+    "sources": [
+      "Barrier/Barrier_01.wav"
+    ],
+    "sha256": "e118e032f14f2404a0f3d2e1883f0f937a59b302c478bc2cee649fea0ce9a451"
+  },
+  "Barrier/Barrier_02.wav": {
+    "sources": [
+      "Barrier/Barrier_02.wav"
+    ],
+    "sha256": "4712c5a6d2a64dd033c03e6a4e1446645fea6ce34823035bf91ac3e206c5452a"
+  },
+  "Barrier/Barrier_03.wav": {
+    "sources": [
+      "Barrier/Barrier_03.wav"
+    ],
+    "sha256": "695957dae666108658800dbece6a9ddc413da761cdb4a4ce718eee8af3ede6d2"
+  },
+  "Barrier/Barrier_04.wav": {
+    "sources": [
+      "Barrier/Barrier_04.wav"
+    ],
+    "sha256": "ce99b937ca17c44de265562c90bbcfe37872f94928e5ea180607f930b69602db"
+  },
+  "Barrier/Barrier_05.wav": {
+    "sources": [
+      "Barrier/Barrier_05.wav"
+    ],
+    "sha256": "d8d75f5d1cd8a9de8ad2d153ed9f2c4483e2e18c06a42bad0610c89ed3bf015c"
+  },
+  "Barrier/Barrier_Demo.mp3": {
+    "sources": [
+      "Barrier/Barrier_Demo.mp3"
+    ],
+    "sha256": "a04e87190c603aa2e115228b8b839ff759ae7d0abfd7dea4063ba74c9e1d905a"
+  },
+  "Barrier/Barrier_Final.wav": {
+    "sources": [
+      "Barrier/Barrier_Final.wav"
+    ],
+    "sha256": "c3b41ec9cbfc5d6805caa5b6df9509f7e123a2aeecc27cddb89c79a2f0d134c0"
+  },
+  "Barrier/Cue.txt": {
+    "sources": [
+      "Barrier/Cue.txt"
+    ],
+    "sha256": "d9585233412077d3c892ac6c1289ec30b504fceb3145b37d30deeef1d03e53c2"
+  },
+  "C1_Ending.wav": {
+    "sources": [
+      "chunks/C1_Ending.wav.00",
+      "chunks/C1_Ending.wav.01"
+    ],
+    "sha256": "fefe56fc525411302775729a9ec5bc14f5d2ad2ae335597f4bf5227c66fe9e72"
+  },
+  "C2/Count.wav": {
+    "sources": [
+      "C2/Count.wav"
+    ],
+    "sha256": "10ac1db6a659243f42a05a33360b66c98b9395f63fd5513093723755fbf47cb1"
+  },
+  "C2/Done.wav": {
+    "sources": [
+      "C2/Done.wav"
+    ],
+    "sha256": "2bc26a4b9a42eaf5e6899e808ed1053cf26fe698bb76ba0d9a87e1acbecf7d58"
+  },
+  "C2/Fail.wav": {
+    "sources": [
+      "C2/Fail.wav"
+    ],
+    "sha256": "2c025015eba1ba274097b75ba672eee28d3dd34439ae54d189f5cf50742d9a89"
+  },
+  "C2/OK.wav": {
+    "sources": [
+      "C2/OK.wav"
+    ],
+    "sha256": "d0a9d674dabeac1df3bc6d234b904522a4552e4368650e00a05d25e91ccd979a"
+  },
+  "C2/Select.wav": {
+    "sources": [
+      "C2/Select.wav"
+    ],
+    "sha256": "f410b8aae416790667b57ca0957c7a97343b8dfa8b39c188a09f3ce5b6c0eacf"
+  },
+  "C2/Show.wav": {
+    "sources": [
+      "C2/Show.wav"
+    ],
+    "sha256": "341bdf62a11f23ba8c7a0c2f20464fec219080ed6cbea382609ed048f8872926"
+  },
+  "C3/Fit_1.wav": {
+    "sources": [
+      "C3/Fit_1.wav"
+    ],
+    "sha256": "50361a29f2a209dd0689f8650170364fa360a0a36b2b4e75bd8ca6a64c1c052f"
+  },
+  "C3/Fit_2.wav": {
+    "sources": [
+      "C3/Fit_2.wav"
+    ],
+    "sha256": "a952f2fcaf1dd54cd178127f5efa3ea85229c1e590f71b4dd795a1ce60945277"
+  },
+  "C3/Fit_3.wav": {
+    "sources": [
+      "C3/Fit_3.wav"
+    ],
+    "sha256": "f470551b69d09a5a3172b8175318fa77b35eabae11ff67330355b269cd2cd6ee"
+  },
+  "C3/Fit_4.wav": {
+    "sources": [
+      "C3/Fit_4.wav"
+    ],
+    "sha256": "1c101ac33508d664bb551367d24b4188dada15cd349fac9016f2ec0c4b6e5e9e"
+  },
+  "C3/Fit_5.wav": {
+    "sources": [
+      "C3/Fit_5.wav"
+    ],
+    "sha256": "e1223adeab58cc99546a79d69642d428d5722e6c5c7a9077dd8e73cf067acea4"
+  },
+  "C3/Fit_6.wav": {
+    "sources": [
+      "C3/Fit_6.wav"
+    ],
+    "sha256": "9e6086cff47d2175dfc6e0f9351f190c7149c2a7b9fb7ba9445c602d28c046d9"
+  },
+  "C3/Fit_7.wav": {
+    "sources": [
+      "C3/Fit_7.wav"
+    ],
+    "sha256": "da4a836f15b7cd0895b5fbc1f950a7d73e76686a6a340402e558840e0b0832b9"
+  },
+  "C3_Assembly.wav": {
+    "sources": [
+      "C3_Assembly.wav"
+    ],
+    "sha256": "d9198e147a72c93e01ee0d3816ca06d03ac8ff7c5cce7829025f534278e8b0e0"
+  },
+  "C4_Cat_Paw.wav": {
+    "sources": [
+      "C4_Cat_Paw.wav"
+    ],
+    "sha256": "95213c6014772944d926bb35be0d6de80946d7a7206132fa8ffcc805408605e9"
+  },
+  "Cue.txt": {
+    "sources": [
+      "Cue.txt"
+    ],
+    "sha256": "8c52b1259be0fc8d074caa2381eaef005c3ca56d277b4bf0e01390cfa0a19ed8"
+  },
+  "Inventory.tsv": {
+    "sources": [
+      "Inventory.tsv"
+    ],
+    "sha256": "a23b0f5ff13222708d36c4eb5af19e7be0aa7f50344258d495653d220184a665"
+  },
+  "LONG01_Preview.mp3": {
+    "sources": [
+      "LONG01_Preview.mp3"
+    ],
+    "sha256": "a15faf72872f1ee7c7ecfe59b98d8a3f3fab3fd60f8681883e54904bcf8cde5c"
+  },
+  "Original/Briefing.wav": {
+    "sources": [
+      "chunks/Briefing.wav.00",
+      "chunks/Briefing.wav.01",
+      "chunks/Briefing.wav.02"
+    ],
+    "sha256": "ff95a8f4dcd64e9ea9d11a2e9305537e54a495ae6fff2b424e8241d0bba0482e"
+  },
+  "Original/Flyby.wav": {
+    "sources": [
+      "Original/Flyby.wav"
+    ],
+    "sha256": "bfab4deb7eb196e22c1144644479214205056eee5d483c86842823c2e2b1fb5d"
+  },
+  "Original/Launch.wav": {
+    "sources": [
+      "Original/Launch.wav"
+    ],
+    "sha256": "aa7627c22f32a813b7b5b8f28fd93d27c2c9623873b377fab618a76aaa1148bc"
+  },
+  "Original/Shield.wav": {
+    "sources": [
+      "Original/Shield.wav"
+    ],
+    "sha256": "5ebe38fe315fd72157497d31e242b06a76bee785a876b79681e73a2d4feef3ad"
+  },
+  "Parts/A4_Tension_Bed_Low.wav": {
+    "sources": [
+      "chunks/A4_Tension_Bed_Low.wav.00",
+      "chunks/A4_Tension_Bed_Low.wav.01"
+    ],
+    "sha256": "a75c42cc472d5cb436f555c357bb5885716a7ae8072e45dc4a072839bccb3123"
+  },
+  "Parts/A4_Tension_Bed_Rhythm.wav": {
+    "sources": [
+      "chunks/A4_Tension_Bed_Rhythm.wav.00",
+      "chunks/A4_Tension_Bed_Rhythm.wav.01"
+    ],
+    "sha256": "26fc59cf79abae98a02f01f496c08d8194929725afb5a7ce38d6347743197bff"
+  },
+  "Parts/A5_Success_Low.wav": {
+    "sources": [
+      "Parts/A5_Success_Low.wav"
+    ],
+    "sha256": "4e748f3ac535807d778294dec3a39f92631dea505c438af2e8c6558036a291f6"
+  },
+  "Parts/A5_Success_Melody.wav": {
+    "sources": [
+      "Parts/A5_Success_Melody.wav"
+    ],
+    "sha256": "bb19c4da747b69ad58b1a83779c366971d70e547fe2deaee6831fac6bc6ac9d5"
+  },
+  "Parts/A5_Success_Rhythm.wav": {
+    "sources": [
+      "Parts/A5_Success_Rhythm.wav"
+    ],
+    "sha256": "dda78016f4d00daa8c9b60deba78665ab9cf2373a04808748cc7cf5794f0b334"
+  },
+  "Parts/B2_Research_Low.wav": {
+    "sources": [
+      "chunks/B2_Research_Low.wav.00",
+      "chunks/B2_Research_Low.wav.01",
+      "chunks/B2_Research_Low.wav.02",
+      "chunks/B2_Research_Low.wav.03"
+    ],
+    "sha256": "50a2896a8dfdde1ec591643f1a216f2f7429a2e0c7d3c36b8d4900d595e1a620"
+  },
+  "Parts/B2_Research_Melody.wav": {
+    "sources": [
+      "chunks/B2_Research_Melody.wav.00",
+      "chunks/B2_Research_Melody.wav.01",
+      "chunks/B2_Research_Melody.wav.02",
+      "chunks/B2_Research_Melody.wav.03"
+    ],
+    "sha256": "548fab75f45673970b692794d4aa6d63f3fa59ae371621f1548fcc0b161d08b7"
+  },
+  "Parts/B2_Research_Rhythm.wav": {
+    "sources": [
+      "chunks/B2_Research_Rhythm.wav.00",
+      "chunks/B2_Research_Rhythm.wav.01",
+      "chunks/B2_Research_Rhythm.wav.02",
+      "chunks/B2_Research_Rhythm.wav.03"
+    ],
+    "sha256": "7148fe3d204a5c1a0270c2eaf2a566b9d420d449b8f341d7cec296efc1c81427"
+  },
+  "Parts/B3_Briefing_Alt_Low.wav": {
+    "sources": [
+      "chunks/B3_Briefing_Alt_Low.wav.00",
+      "chunks/B3_Briefing_Alt_Low.wav.01"
+    ],
+    "sha256": "c158657624c6a6c18b2d7405aecfe9e3964371c60d504523b6a37812b2933cdd"
+  },
+  "Parts/B3_Briefing_Alt_Melody.wav": {
+    "sources": [
+      "chunks/B3_Briefing_Alt_Melody.wav.00",
+      "chunks/B3_Briefing_Alt_Melody.wav.01"
+    ],
+    "sha256": "abf02fac807739527eb127cbb85e88bdfa82297d568e2e9ec578fbac9bd6a3c1"
+  },
+  "Parts/B3_Briefing_Alt_Rhythm.wav": {
+    "sources": [
+      "chunks/B3_Briefing_Alt_Rhythm.wav.00",
+      "chunks/B3_Briefing_Alt_Rhythm.wav.01"
+    ],
+    "sha256": "9d2cadaf4a42dc328986cd59ab6bd27cd81ed3e19b00db421c94eb81037974f8"
+  },
+  "Parts/B4_Too_Much_Joy_Low.wav": {
+    "sources": [
+      "Parts/B4_Too_Much_Joy_Low.wav"
+    ],
+    "sha256": "930a78df180b21a52b79fee0f08fc38254879ba12cc11843482ecc8b86038ff4"
+  },
+  "Parts/B4_Too_Much_Joy_Melody.wav": {
+    "sources": [
+      "Parts/B4_Too_Much_Joy_Melody.wav"
+    ],
+    "sha256": "f88342ddc7f736539b6925365454921a8d90fe6a5beec4b82bcdf85e8c665242"
+  },
+  "Parts/B4_Too_Much_Joy_Rhythm.wav": {
+    "sources": [
+      "Parts/B4_Too_Much_Joy_Rhythm.wav"
+    ],
+    "sha256": "d2c714fdf5079bf4cbd8b8457653991c28c5f6ece5de89e0c02888ecdff4c41f"
+  },
+  "Parts/B6_Night_Low.wav": {
+    "sources": [
+      "chunks/B6_Night_Low.wav.00",
+      "chunks/B6_Night_Low.wav.01",
+      "chunks/B6_Night_Low.wav.02"
+    ],
+    "sha256": "098bf64be3cf2b368e4086642b547d3057fbf423566114a92b2a51a8fb13e951"
+  },
+  "Parts/B6_Night_Melody.wav": {
+    "sources": [
+      "chunks/B6_Night_Melody.wav.00",
+      "chunks/B6_Night_Melody.wav.01",
+      "chunks/B6_Night_Melody.wav.02"
+    ],
+    "sha256": "1856bf6ac2b781153fc8c763508447fabf919c0bf37d1c1f5fce922427a0b777"
+  },
+  "Parts/B6_Night_Rhythm.wav": {
+    "sources": [
+      "chunks/B6_Night_Rhythm.wav.00",
+      "chunks/B6_Night_Rhythm.wav.01",
+      "chunks/B6_Night_Rhythm.wav.02"
+    ],
+    "sha256": "144a1b2660bef2d5af17fddbe3406fed71fa7ae9e1a69bc327c2cfd95077a3b9"
+  },
+  "Parts/C1_Ending_Low.wav": {
+    "sources": [
+      "chunks/C1_Ending_Low.wav.00",
+      "chunks/C1_Ending_Low.wav.01"
+    ],
+    "sha256": "54934cff4c907f2818d86eae69ec4aa820ab57043ae7396b7419788882370966"
+  },
+  "Parts/C1_Ending_Melody.wav": {
+    "sources": [
+      "chunks/C1_Ending_Melody.wav.00",
+      "chunks/C1_Ending_Melody.wav.01"
+    ],
+    "sha256": "7fcd3205fcc23c8553a0f01884c8b2a67806c84570eda0a2e8242b17e6ea8c5b"
+  },
+  "Parts/C1_Ending_Rhythm.wav": {
+    "sources": [
+      "chunks/C1_Ending_Rhythm.wav.00",
+      "chunks/C1_Ending_Rhythm.wav.01"
+    ],
+    "sha256": "4be175669385d6c651fff189bc38a5db9e2429234e2dbae54272b68efcc93a3e"
+  },
+  "Parts/Cue.txt": {
+    "sources": [
+      "Parts/Cue.txt"
+    ],
+    "sha256": "d9d1a1e45b90f59c8fa972dbba38c57445c1016e5ff37fb4d8277081025a8a14"
+  },
+  "V5/Blower.wav": {
+    "sources": [
+      "V5/Blower.wav"
+    ],
+    "sha256": "0e10988b33515ee974a1b7b9207ed6633ec64330a1d668603406b2303acb0477"
+  },
+  "V5/Bounce.wav": {
+    "sources": [
+      "V5/Bounce.wav"
+    ],
+    "sha256": "e16d86d68874fce3088247723a80d86173a392276268a9967c8d0921fb7d0b11"
+  },
+  "V5/Catch.wav": {
+    "sources": [
+      "V5/Catch.wav"
+    ],
+    "sha256": "d8620678189d6cb344a4ecda4df1b212df309710a3450c973657817c046832c9"
+  },
+  "V5/Contact.wav": {
+    "sources": [
+      "V5/Contact.wav"
+    ],
+    "sha256": "d833c10fb27f8abc18ab6f35a5ef585f8350478df04b1b4a4cf255ab5ae4f5df"
+  },
+  "V5/Cue.tsv": {
+    "sources": [
+      "V5/Cue.tsv"
+    ],
+    "sha256": "6211d6227257c8bbf0d022c2e268e484fd122ec52147e4ec84239b5000d920aa"
+  },
+  "V5/Home.wav": {
+    "sources": [
+      "V5/Home.wav"
+    ],
+    "sha256": "a5cfdb46243777e339ec8bb060bb25b24f6fb819ca6c1feeb814915b42756c1e"
+  },
+  "V5/Jet.wav": {
+    "sources": [
+      "V5/Jet.wav"
+    ],
+    "sha256": "ae074301f16cb5cce548f4e64d7eeee8d6d150c223f9d76fae746b74dec84199"
+  },
+  "V5/LED0.wav": {
+    "sources": [
+      "V5/LED0.wav"
+    ],
+    "sha256": "0e2d8ce9b4e2ca92852b69b74af67a500d31a51ae3faa5e887482a85522bc1bf"
+  },
+  "V5/LED1.wav": {
+    "sources": [
+      "V5/LED1.wav"
+    ],
+    "sha256": "a3f9523aabd7599911ebe28daafcb16bfa7ae82a6c8e2507c27d013ce8cabf40"
+  },
+  "V5/LED2.wav": {
+    "sources": [
+      "V5/LED2.wav"
+    ],
+    "sha256": "acc608d7687d5183650d5362779b11ada8385a284fcce5df0c13965fa6abd71d"
+  },
+  "V5/LED3.wav": {
+    "sources": [
+      "V5/LED3.wav"
+    ],
+    "sha256": "782768b1e7d742873b6026534911334d9d60b0413420c5366e997eaf1ee343f0"
+  },
+  "V5/LED4.wav": {
+    "sources": [
+      "V5/LED4.wav"
+    ],
+    "sha256": "dad0fa2d2947815f12eb7782fd0351d707bab76a7d75e150229e09116a8a52dc"
+  },
+  "V5/LED5.wav": {
+    "sources": [
+      "V5/LED5.wav"
+    ],
+    "sha256": "8c3e226862777ce6051a59311bdacc887bf484c93be792cbb0eb39e83946c87c"
+  },
+  "V5/LED6.wav": {
+    "sources": [
+      "V5/LED6.wav"
+    ],
+    "sha256": "26f1199a84505f376495672547000b119798ca81f76ecad5f86a6eb86917d08b"
+  },
+  "V5/Lab.wav": {
+    "sources": [
+      "V5/Lab.wav"
+    ],
+    "sha256": "fc469cc31e65f2106a6773b17a17c8ac3aa7cce8f1c93ceadcdc745fc8130fdb"
+  },
+  "V5/Launch.wav": {
+    "sources": [
+      "V5/Launch.wav"
+    ],
+    "sha256": "803fcadd596134c0fe125f05439418b59c6ea95afa693b4ebd7a10ec70ca2e5e"
+  },
+  "V5/Pane0.wav": {
+    "sources": [
+      "V5/Pane0.wav"
+    ],
+    "sha256": "9607b657f8809c136ddc282d59d2e2686b49b555e188d7990eab17874f705b78"
+  },
+  "V5/Pane1.wav": {
+    "sources": [
+      "V5/Pane1.wav"
+    ],
+    "sha256": "9ceb883fa8705df56f973e7ea01e9c2ad23320ce67e41e736f44baeb92fe3431"
+  },
+  "V5/Pane2.wav": {
+    "sources": [
+      "V5/Pane2.wav"
+    ],
+    "sha256": "f65b32c61e1808fea6e891936dda82f73666c04232a9f3165c022b1b89cb10d4"
+  },
+  "V5/Pane3.wav": {
+    "sources": [
+      "V5/Pane3.wav"
+    ],
+    "sha256": "2c33ceda0146f67c366a01d6b78849528fad3dbfc99cf48247241c63280d7ffa"
+  },
+  "V5/Pane4.wav": {
+    "sources": [
+      "V5/Pane4.wav"
+    ],
+    "sha256": "2bd2aa7b62a5e19aeb7927b892f2c953856ee8cf6708f15e7221312151101e34"
+  },
+  "V5/Pane5.wav": {
+    "sources": [
+      "V5/Pane5.wav"
+    ],
+    "sha256": "00eb81dd8e16860da6746619ccea67e5b9996d0fc16094e62714d6c1b6547d9c"
+  },
+  "V5/Pane6.wav": {
+    "sources": [
+      "V5/Pane6.wav"
+    ],
+    "sha256": "e1917e7ca3efd976088b6c54dda871e2829ce7e07f30034eca38201cc628cf01"
+  },
+  "V5/Receipt.wav": {
+    "sources": [
+      "V5/Receipt.wav"
+    ],
+    "sha256": "654228299222a3bff2747ec7582981fd23525c77a6e13683642803585d240f24"
+  },
+  "V5/Sensor.wav": {
+    "sources": [
+      "V5/Sensor.wav"
+    ],
+    "sha256": "a60f36e462782cb91a999192bbee5d17070109ded64e241a09e3bdfbb33ad556"
+  }
+}

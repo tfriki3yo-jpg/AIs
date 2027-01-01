@@ -1,0 +1,8 @@
+WAV 48 kHz / 24 bit / stereo | no pre-roll | seconds
+File	Duration	Peak_time	dBFS
+Barrier_01.wav	0.34	0.016667	-13
+Barrier_02.wav	0.38	0.000271	-13
+Barrier_03.wav	0.32	0.000562	-13
+Barrier_04.wav	0.41	0.009375	-13
+Barrier_05.wav	0.36	0.014396	-13
+Barrier_Final.wav	1.5	0.011146	-5
