@@ -17,6 +17,10 @@ def voice(a):
     q.update(speedScale=sp,pitchScale=pi,intonationScale=it,prePhonemeLength=.02,postPhonemeLength=.03,outputSamplingRate=48000,outputStereo=False,pauseLengthScale=.65)
     sr,w=wavfile.read(io.BytesIO(post(f'/synthesis?speaker={id_}',q)));w=w.astype(np.float32)/32768;wavfile.write(f'{out}/voice/{i}.wav',sr,w);open(f+'.key','w').write(key);return w,q['kana']
 with ThreadPoolExecutor(2) as ex:R=list(ex.map(voice,enumerate(L)))
+TAIL=[('力は、4倍',.4),('約3倍の力',.4),('約14センチ、それました',.4),('ほとんど遅くならず',.4),('受け止めてはくれません',.5),('約350倍',.5),('押し返す力は、ほとんど',.4),
+ ('約3.4メートル',.6),('秒速9.5メートル',.6),('約0.2秒',.5),('約12センチ',.5),('50倍以上です',.4),('平均は、約0.34',.3),('押されやすい、という',.4),('約245メートル',.6),('約25倍',.6),
+ ('時速1.1キロ',.3),('110キロ',.5),('よく効きます',.5),('まだ、時速70キロ',.4),('0キロ。',.9),('90枚。',.4),('約420倍',.6),('約35分の1',.6),('風を集めます',.5),('1割から2割',.4),('10センチおきに並べます',.4),
+ ('バケツリレー',.4),('横へ逃がします',.4),('約14軒分',.5),('ときだけ、回します',.4),('最後の1枚です',.7),('約719万円',.4),('約76万円',.3),('約33万円',.3),('430万円',.3),('150万円',.3),('約2480万円',1.0)]
 t=0;tl=[];ch='';v=['black',{}];b='none';chs=[]
 for i,(l,r) in enumerate(zip(L,R)):
     if l[0]=='#':ch=l[1];chs.append([round(t,2),ch]);continue
@@ -24,6 +28,7 @@ for i,(l,r) in enumerate(zip(L,R)):
     if r:
         w,k=r;t+=l[3];h=4000;env=[float(np.sqrt(np.mean(w[j:j+h]**2))) for j in range(0,len(w),h)];m=max(env);e.update(cap=l[1],t0=round(t,3),t1=round(t+len(w)/48000,3),env=[round(x/m,2) for x in env]);t+=len(w)/48000+.12;print(f'{i} {e["t0"]:.1f} {k}')
     else:t+=l[1]
+    if r:t+=next((x for k_,x in TAIL if k_ in l[1]),0)   # 大事な数字のあとの間（絵と曲はそのまま続く）
     e['end']=round(t,3);tl.append(e)
 def stack(m=.145,d=.074,v=40.,U=99.,cd=.341):
     # 正面の風（秒速99m）の中を進む野球ボール。空気の抵抗だけの計算。0.5ミリ秒ごとの[位置,速さ]
