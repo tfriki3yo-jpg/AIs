@@ -50,6 +50,12 @@ for l in LN:
             if gap>.05:add(fx,bz(.9 if B_-A_<.008 else .22,i),tt+.01,.10 if B_-A_<.008 else .05)
             if la and l['v'][1]['s']!='W':add(fx,sw(80,38,1.6,2.5),tt+.25,.5)
         continue
+    if l['fx'].startswith('hits:'):   # 盾が割れる音を、決めた時刻に鳴らす（音ハメ用）。!=最後の大きい音
+        for m_,q in enumerate(l['fx'][5:].split(',')):
+            la=q.endswith('!');y=CK('C',99 if la else m_%14,1. if la else .6,la)
+            if ',' in l['fx']:y=y[:int(.3*sr)]*np.exp(-np.arange(min(len(y),int(.3*sr)))/sr/.09)[:,None]
+            add(fx,y,l['at']+float(q.rstrip('!')),1.1 if la else .8 if m_%4==0 else .5,nm=False)
+        continue
     if l['fx'].startswith('beam:'):
         # 黒い攻撃魔法: 低くうなって近づき、盾に当たって「ドン、バリッ」、あとは押し合う音
         h=float(l['fx'][5:]);e_=next(q['at'] for q in LN if q['at']>l['at'] and q['new'])-l['at'];u=T(e_);gr=np.where(u<h,(u/h)**2.2,1.)*np.minimum((e_-u)/.05,1)
