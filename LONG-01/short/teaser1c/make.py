@@ -30,4 +30,4 @@ more(35,36,f'stack:{TB[n]-2e-4:.5f}:{T3}:{T:.4f}');more(36,38,'hits:0');more(38,
 s(40,44,['black',{}],'blackout');more(41,44,None,'止まるのか。',.0);out[-2]['end']=B(41)
 s(44,48,['end',dict(go=1)],'hit');more(45,48,None,'続きは、本編で！',.2);out[-2]['end']=B(45)
 s(48,50,['room',dict(cam='eggplay',dt=T-.42)],'paw@%.3f'%(T-.2));more(50,52,'egg')
-t.update(hits=[B(x) for x in(6,16,20,27,32,38,44)],lines=out,dur=round(B(52)+.1,3),beat=[.036,T]);json.dump(t,open(O+'/timeline.json','w'),ensure_ascii=False);print('長さ',t['dur'],[l['cap'] for l in out if 'cap' in l and l['t1']>l['end']])
+t.update(glass=[round(.036+b*T,4) for b in MB],hits=[B(x) for x in(6,7,16,20,27,32,38,44)],lines=out,dur=round(B(52)+.1,3),beat=[.036,T]);json.dump(t,open(O+'/timeline.json','w'),ensure_ascii=False);print('長さ',t['dur'],[l['cap'] for l in out if 'cap' in l and l['t1']>l['end']])
