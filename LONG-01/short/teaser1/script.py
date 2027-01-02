@@ -4,6 +4,7 @@ T1,T3=.029333,.409;L=[]
 SLOW=2.0;CUT=51/24   # CUT=最後のスローを見せる秒数（最後の1枚に当たる前で切る）
 def s(who,cap,tts=None,pre=.25,v=None,b=None,**k):L.append((who,cap,tts or str(cap).replace('\n',''),pre,v,b,k))
 L.append(('#','予告編1'))
+s('-',1.0,v=['room',dict(cam='cat',solo=1)],b='none',fx='paw')   # りきの希望: 最初に猫だけ（このチャンネルらしさ）
 s('w','ゾルトラーク。','ゾルトラーク。',.05,V('M'),'none',soft=1,fx='beam:1.75')
 s('o','止まれえええ！','とまれえええ！',.25,big=1)
 s('-',1.1)
