@@ -16,7 +16,7 @@ def captions(text,align):
         if i==len(text):return 0,[]
         choices=[]
         for j in range(i+1,min(i+26,len(text))+1):
-            if j<len(text) and (text[j] in 'をがにへはも。、！？ってよとで』ー、ゃゅょし' or text[j-1]=='『'):continue
+            if j<len(text) and (text[j] in '。、！？』ー、ゃゅょ' or text[j-1]=='『' or (text[j-1] not in '。！？、　' and (text[j] in 'をがにへはもってよとでし' or text[j-1:j+1]=='もう' or text[j-1:].startswith('できる') or text[j:].startswith(('います','おります','いう'))))):continue
             t=align[j]-align[i]
             if t<=0:continue
             c,r=dp(j)
