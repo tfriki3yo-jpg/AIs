@@ -28,9 +28,10 @@ def bz(d,s=0):
     # プラズマのビビビ: 低いうなりを細かく切って、パチパチを足す
     t=T(d);q=np.sign(np.sin(2*np.pi*(118+14*np.sin(2*np.pi*9*t))*t+s));g=(np.sin(2*np.pi*27*t)>-.25)*1.;n=r.standard_normal(len(t))*(r.random(len(t))>.985)
     return F(q*g*.5+n*1.6,300,6500)*np.exp(-t*3.2/d*.9)*np.minimum(t/.004,1)
+E['beep']=lambda:np.sin(2*np.pi*1000*T(.8))*np.minimum(1,np.minimum(T(.8),.8-T(.8))/.01)   # オチを隠すピー音
 E['vanish']=lambda:sum(np.concatenate([np.zeros(int(q*.16*sr)),tone(f,2.6-q*.16,2.2,(1,.25,.12))]) for q,f in enumerate((784,988,1175,1480,1568,1976,2349,2960,3136)))+F(r.standard_normal(int(2.6*sr)),2500,9000)*np.sin(np.pi*T(2.6)/2.6)**2*.5
 E.update(blip=lambda:np.concatenate([tone(1760,.07,12),np.zeros(int(.05*sr)),tone(2349,.35,7,(1,.3))]),air=lambda:np.ones(9)*1e-3,zap=lambda:bz(.75),brk=lambda:brk(.4),blower=lambda:BW*np.minimum(np.arange(len(BW))/sr/.15,1)[:,None]*np.minimum((len(BW)-np.arange(len(BW)))/sr/.6,1)[:,None],brkzap=lambda:(lambda b:np.pad(b/np.abs(b).max(),(0,max(0,len(T(.75))-len(b)))))(brk(.4))+.45*(lambda b:np.pad(b/np.abs(b).max(),(0,int(1.5*sr)-len(b))))(bz(.75)),boom=lambda:sum(np.pad(sw(70,42,.5,7),(int(sr/1.9)*k,int(sr/1.9)*(7-k))) for k in range(8)))
-G=dict(vanish=.2,blip=.2,air=0,blower=.22,zap=.26,brk=.5,brkzap=.55,boom=.3,lights=.17,fling=.6,frontstop=.3,hit=.5,shot=.55,egg=.5,blackout=.5,win=.22,brass=.25,paw=.28,sizzle=.10,hush=.06,thud=.4,panel=.2,ding=.16,tick=.12)
+G=dict(beep=.13,vanish=.2,blip=.2,air=0,blower=.22,zap=.26,brk=.5,brkzap=.55,boom=.3,lights=.17,fling=.6,frontstop=.3,hit=.5,shot=.55,egg=.5,blackout=.5,win=.22,brass=.25,paw=.28,sizzle=.10,hush=.06,thud=.4,panel=.2,ding=.16,tick=.12)
 for l in LN:
     if not l['fx']:continue
     if l['fx'].startswith('stack:'):

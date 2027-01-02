@@ -5,3 +5,8 @@
 - たて画面の写実CG：`../test/vshort.py`（本番、盾1枚、86枚）と `../test/zoltunnel.py`（最初のゾルトラーク。幅x高さを指定）
 - 作り方：`SCRIPT_DIR=short` で `draft/tts.py`、`draft/mix.py`、`SHORT=1` で `draft/render.mjs`。CGは作業フォルダの `vcg/` に置く
 - 投稿文は `post.md`。数字は本編と同じ計算
+
+## 予告編2本（こちらを使う。上の56秒の版は、りきの希望で見送り）
+- `teaser1/script.py`：かっこいい版（約29秒）。止まる直前で真っ暗にして「続きは、本編で！」
+- `teaser2/script.py`：笑える版（約27秒）。金額を最初に出し、オチの一言だけピー音で隠す
+- 絵は2本とも `scenes.js`。`SCRIPT_DIR` にそれぞれのフォルダを指定して作る
