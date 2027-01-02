@@ -16,7 +16,7 @@ const T1=.029333,T3=tl.win.D[0],tp=k=>k<48?-.004+k/24/60:k<68?T1+(k-48)/20*(T3-T
 const ROW=[['1号：横からの風','流すだけ'],['2号：光るプラズマ','素通り'],['3号：音の壁','弱すぎる']];
 const fn={
  vcg:async(p,T,d,t)=>{
-  if(p.s==='M'){await full('M',Math.min(75,Math.floor(T*24+.01)),1+.03*clamp((T-3)/2));note('魔法をイメージした、自作のCG')}
+  if(p.s==='M'){await full('M',Math.min(75,Math.floor(T*24+.01)),1+.03*clamp((T-3)/2))}
   if(p.s==='X'&&p.k===4){await full('X',676,1.04+.08*T/d,.45);tx('最後の相手',540,420,{f:DL(110),c:CY,k:pop(T,.05)});tx('144',540,690,{f:DL(330),c:YE,k:pop(T,.7)});tx('km/h',540,920,{f:DL(110),k:pop(T,.8)});note('球は時速144kmとして計算')}
   else if(p.s==='X'){await full('X',676,1.04+.05*T/d,p.k===1?.12:.62);head();
    if(p.k===1){tx('ブロワ',300,455,{f:DL(110),c:CY,k:pop(T,.1)});tx('時速 約356km',540,1010,{f:DL(104),c:YE,k:pop(T,1.5),max:930});note('ブロワの最大の風速（カタログ値）。新幹線は時速320km')}
