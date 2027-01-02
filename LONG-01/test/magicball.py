@@ -38,7 +38,7 @@ def build():
         o=X['mem'][i];o.data=me.copy();o.data.materials[0]=X['fc'];o.data.materials[1]=X['gold'];o.location=(XS[i],0,0);X['S'].append(o)
     X['rg']=M.mat('rg',(1.,.86,.62),14,(1.,.92,.8),1.,14);X['tr']=M.mat('tr',(1.,.55,.25),5.,(1.,.55,.25),1.,5.);X['dy']=[]
     def li(c,e,z):d=D.lights.new('k','POINT');d.color=c;d.energy=e;d.shadow_soft_size=z;o=D.objects.new('k',d);bpy.context.collection.objects.link(o);return o
-    X['fl_']=li((1.,.80,.55),0,.05);X['key']=li((.75,.78,1.),26,.35);X['key'].visible_glossy=False;X['key'].location=(-1.2,-1.5,1.1);X['k2']=li((.60,.50,1.),16,.3);X['k2'].location=(-.9,1.2,.6);return X
+    X['fl_']=li((1.,.80,.55),0,.05);X['key']=li((.75,.78,1.),26,.35);X['key'].visible_glossy=False;X['key'].location=(-1.2,-1.5,1.1);X['k2']=li((.60,.50,1.),16,.3);X['k2'].location=(-.9,1.2,.6);[setattr(o,'visible_glossy',False) for o in D.objects if o.type=='LIGHT'];return X
 def state(X,k):
     t=tof(k);ta=t if MODE=='slow' else t
     for o in X['dy']:d=o.data;D.objects.remove(o);(D.meshes if isinstance(d,bpy.types.Mesh) else D.curves).remove(d)
