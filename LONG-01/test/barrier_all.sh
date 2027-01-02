@@ -16,3 +16,5 @@ for s in A B C D E G H I J K M N O Q R W; do $P bdev.py "$OUT/$s*.exr" & done; w
 # (r D 0 110 1; r R 60 92 2; r Y 0 72 1)
 # $P -W ignore magicball.py wide 0 96 1 960 8 $OUT/V; $P -W ignore magicball.py slow 0 152 1 960 8 $OUT/S
 # $P -W ignore props.py laser 0 120 1 960 14 $OUT/L; $P -W ignore props.py sono 0 120 2 960 16 $OUT/T
+# ---- 第10稿: X=盾1枚の中身（4コマおき）と、ブロワが消える前、Z=消えたあと。4コアで約40分
+# for q in "X 0 677" "X 700 821" "Z 700 821"; do $P -W ignore barrier.py $q 4 1280 10; done
