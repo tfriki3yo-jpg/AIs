@@ -1,0 +1,70 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#071523}canvas{width:100vw}</style>
+<canvas width="1280" height="720"></canvas>
+<script type="module">
+import * as T from './node_modules/three/build/three.module.js'
+const ctx=document.querySelector('canvas').getContext('2d')
+const r=new T.WebGLRenderer({alpha:true,antialias:true})
+r.setSize(460,460)
+const s=new T.Scene(), cam=new T.PerspectiveCamera(34,1,.1,50)
+cam.position.z=6
+const cat=new T.Group()
+s.add(cat,new T.HemisphereLight(0xfff8ef,0x869acf,1.8))
+function light(x,y,z,c,k){
+ const l=new T.DirectionalLight(c,k); l.position.set(x,y,z);s.add(l)
+}
+light(-4,5,3,0xffefd4,2.2);light(4,2,-3,0x42ecff,4)
+function part(x,y,z,a,b,c,color,geo=new T.SphereGeometry(1,36,24)){
+ const m=new T.Mesh(geo,new T.MeshStandardMaterial({color,roughness:.62}))
+ m.scale.set(a,b,c);m.position.set(x,y,z);cat.add(m);return m
+}
+const fur=0xffb353,ink=0x261d32
+part(0,-.1,0,1.21,1,.93,fur)
+for(const i of [-1,1]){
+ for(const [size,z,col] of [[1,0,fur],[.61,.235,0xff7764]])
+ part(.78*i,.76,z,.54*size,.72*size,.45*size,col,new T.ConeGeometry(1,2,4)).rotation.z=-i*.31
+ part(i*.48,-.06,.845,.071,.115,.052,ink)
+ part(i*.48,.095,.843,.20,.018,.033,ink)
+ part(i*.145,-.333,.857,.215,.175,.092,0xffedd0)
+ for(const h of [-1,1])part(i*.99,-.34+.12*h,.628,.285,.015,.02,0x543437).rotation.z=i*h*.13
+ part(i*.24,.58,.654,.065,.184,.044,0xbe642b).rotation.x=-.57
+}
+part(0,-.23,.956,.09,.057,.045,ink)
+// Bernoulli logistic model. One training example, target 1, learning rate 0.5.
+const prob=w=>1/(1+Math.exp(-w)), W=[0]
+for(let n=0;n<20;n++)W.push(W[n]+.5*(1-prob(W[n])))
+const white='#f6f8fa',teal='#54ead8',orange='#ffb860',soft='#9bb5c8'
+function txt(str,x,y,size,col=white,align='left'){
+ ctx.textAlign=align;ctx.fillStyle=col;ctx.font='bold '+size+'px "Noto Sans CJK JP"';ctx.fillText(str,x,y)
+}
+function rect(x,y,w,h,c,r=0){ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+window.draw=t=>{
+ const n=Math.min(20,Math.max(0,Math.floor((t-6)*2)+1)),p=prob(W[n])
+ rect(0,0,1280,720,'#071523')
+ const g=ctx.createRadialGradient(300,335,5,300,335,419)
+ g.addColorStop(0,'#184765');g.addColorStop(1,'#071523');rect(0,0,730,720,g)
+ for(let x=0;x<1280;x+=36)for(let y=0;y<720;y+=36)rect(x,y,2,2,'#ffffff13')
+ rect(68,54,13,13,'#ff615f',7)
+ txt('分析中  /  鳴き声の学習',95,69,22,teal)
+ txt('実験 01    ／    二択モデル',1210,69,20,soft,'right')
+ txt(t<6?'猫は、どう鳴く？':n<20?'「ニャー」と教えるたびに…':'まだ「ワン」が残ってる。',66,145,49)
+ cat.rotation.y=.41*Math.cos(t*.79);cat.rotation.z=.07*Math.sin(t*.9)
+ cat.position.y=.035*Math.sin(t*2)
+ r.render(s,cam);ctx.drawImage(r.domElement,80,141)
+ txt('入力　「猫」',310,561,23,soft,'center')
+ for(const [j,k,label,color] of [[0,p,'ニャー',teal],[1,1-p,'ワン',orange]]){
+ let y=259+j*123
+ txt(label,580,y,34);txt((k*100).toFixed(1)+'%',1200,y,43,color,'right')
+ rect(580,y+24,620,19,'#243c50',10);rect(580,y+24,620*k,19,color,10)
+ }
+ txt('学習  '+n+' 回',580,510,27);txt('重み   '+W[n].toFixed(3),1200,510,26,soft,'right')
+ for(let i=0;i<20;i++)rect(580+i*31,536,26,13,i<n?teal:'#294256',3)
+ rect(65,606,1150,2,'#284252')
+ const captions=['AIに「猫はニャー」と教えます。','最初は、どっちも五分五分。','１回教えると、ニャーが少し有利に。','今、変えているのは右下の数字です。','この数字を「重み」と呼びます。','20回教えても、ワンの確率はゼロになりません。','では、このあと１万回、質問だけをしたら？','学習を止めたので、重みは変わりません。']
+ txt(captions[[3,6,9,12,15.5,19.5,23,Infinity].findIndex(v=>t<v)],640,672,33,white,'center')
+}
+if(!location.search){
+ const start=performance.now()
+ function play(){draw(((performance.now()-start)/1000)%27);requestAnimationFrame(play)}
+ play()
+}
+</script>
