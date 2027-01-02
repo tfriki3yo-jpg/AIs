@@ -2,7 +2,7 @@
 import sys,json,urllib.request as U,urllib.parse as P,io,os,numpy as np
 from scipy.io import wavfile
 from concurrent.futures import ThreadPoolExecutor
-sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from script import L
+sys.path.insert(0,os.environ.get('SCRIPT_DIR') or os.path.dirname(os.path.abspath(__file__)));from script import L
 out=sys.argv[1];os.makedirs(out+'/voice',exist_ok=True);B='http://localhost:50021'
 VO=dict(o=(11,1.2,0.,1.35),w=(16,1.32,0.,.85),n=(8,1.18,.02,1.3))
 def post(p,d=None):return U.urlopen(U.Request(B+p,data=json.dumps(d).encode() if d is not None else b'',headers={'Content-Type':'application/json'})).read()

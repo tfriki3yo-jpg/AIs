@@ -33,7 +33,7 @@ def state(X,k):
     if A[0]=='f':u=k/NF;B.setcam(X,(x+.40-.10*u+j[0],.050+j[1],.046+j[2]),(x-.15,0,-.002),21,(x+.02,0,0),5)
     else:u=max(0,hit);B.setcam(X,(XL+.20+.03*u+j[0],-.34+j[1],.085+j[2]),(XL-.085,0,-.004),24,(XL-.01,0,0),5)
 if __name__=='__main__':
-    X=build();s=bpy.context.scene;W=int(A[4]);s.render.resolution_x=W;s.render.resolution_y=W*9//16;s.render.resolution_percentage=100;s.cycles.samples=int(A[5]);print('NF',NF)
+    X=build();s=bpy.context.scene;W,H_=(map(int,A[4].split('x')) if 'x' in A[4] else (int(A[4]),int(A[4])*9//16));s.render.resolution_x=W;s.render.resolution_y=H_;s.render.resolution_percentage=100;s.cycles.samples=int(A[5]);print('NF',NF)
     for k in range(int(A[1]),int(A[2]),int(A[3])):
         f=B.L+f'{A[6]}{k:03d}.exr'
         if os.path.exists(f):continue

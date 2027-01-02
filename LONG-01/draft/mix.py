@@ -35,7 +35,7 @@ for l in LN:
     if not l['fx']:continue
     if l['fx'].startswith('stack:'):
         # 盾が割れる音: 球が1枚ずつ通る時刻に、弱くなるほど低く大きく間をあけて鳴らす
-        A_,B_,D_=map(float,l['fx'].split(':')[1:]);P=tl['stack'];add(fx,wind(D_,90,700),l['at'],.15);add(fx,np.tile(BW,(2,1))[:int(D_*sr)]*np.minimum(np.arange(int(D_*sr))/sr/.2,1)[:,None]*np.minimum((int(D_*sr)-np.arange(int(D_*sr)))/sr/.2,1)[:,None],l['at'],.10 if l['v'][1]['s'] in 'ABCDIJKOQRW' else 0);HT=[]
+        A_,B_,D_=map(float,l['fx'].split(':')[1:]);P=tl['stack'];add(fx,wind(D_,90,700),l['at'],.15);add(fx,np.tile(BW,(2,1))[:int(D_*sr)]*np.minimum(np.arange(int(D_*sr))/sr/.2,1)[:,None]*np.minimum((int(D_*sr)-np.arange(int(D_*sr)))/sr/.2,1)[:,None],l['at'],.10 if l['v'][1]['s'] in 'ABCDIJKOPQRW' else 0);HT=[]
         for i in range(NL):
             j=next((j for j,p in enumerate(P) if p[0]>=(i+.5)*.1-.037),None)
             if j is None or not A_<=j*5e-4<=B_:continue

@@ -1,0 +1,6 @@
+<!doctype html><meta charset=utf-8><style>body{margin:0;background:#000}</style><script type=importmap>{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+<script type=module>
+const tl=await(await fetch('/out/timeline.json')).json();tl.cg=await(await fetch('/cg.json')).json();{const r=await fetch('/out/arc.json');if(r.ok)tl.arc=await r.json()}const src=await(await fetch('/short/scenes.js')).text()+await(await fetch('/draft/scenes.js')).text();const all=[...new Set(src+JSON.stringify(tl)+'0123456789')].join('');
+for(const[p,f,a]of[['dela-gothic-one',400,'Dela'],['m-plus-rounded-1c',800,'Round'],['noto-sans-jp',700,'NotoB']]){const b=`/node_modules/@fontsource/${p}/`;const c=(await(await fetch(b+f+'.css')).text()).replace(/font-family:[^;]+;/g,`font-family:'${a}';`).replace(/url\(\.\//g,`url(${b}`);const e=document.createElement('style');e.textContent=c;document.head.append(e)}
+await Promise.all([['Dela',400],['Round',800],['NotoB',700]].map(([f,w])=>document.fonts.load(`${w} 40px "${f}"`,all)));
+const m=await import('/short/scenes.js');window.renderFrame=await m.init(tl);window.ready=true</script>
