@@ -12,3 +12,7 @@ r(){ n=$1; a=$2; b=$3; s=$4; $P -W ignore barrier.py $n $a $b $s 960 6; }
 (SB=3 $P -W ignore magic.py magic 0 72 1 960 8 $OUT/M; $P -W ignore magic.py real 0 72 2 960 8 $OUT/N) &
 (r W 13 30 1; for k in 0 30 32 34 36 40 44 50 59; do r W $k $((k+1)) 1; done) & wait
 for s in A B C D E G H I J K M N O Q R W; do $P bdev.py "$OUT/$s*.exr" & done; wait   # 現像して .jpg にする
+# ---- 第9稿: Y=卵の後ろから見た絵、D・R(60〜)=卵を置いて描き直し、V・S=ブロワなしの魔法、L・T=レーザーと音で浮く球。4コアで約2時間
+# (r D 0 110 1; r R 60 92 2; r Y 0 72 1)
+# $P -W ignore magicball.py wide 0 96 1 960 8 $OUT/V; $P -W ignore magicball.py slow 0 152 1 960 8 $OUT/S
+# $P -W ignore props.py laser 0 120 1 960 14 $OUT/L; $P -W ignore props.py sono 0 120 2 960 16 $OUT/T
