@@ -53,15 +53,18 @@ for l in LN:
         h=float(l['fx'][5:]);e_=next(q['at'] for q in LN if q['at']>l['at'] and q['new'])-l['at'];u=T(e_);gr=np.where(u<h,(u/h)**2.2,1.)*np.minimum((e_-u)/.05,1)
         ro=F(r.standard_normal((len(u),2)),70,900)*(.55+.45*np.sin(2*np.pi*(31*u+1.5*np.sin(2*np.pi*3*u))))[:,None]+.35*np.tanh(3*np.sin(2*np.pi*np.cumsum(46+30*gr)/sr))[:,None];add(fx,ro*gr[:,None],l['at'],.42)
         sz=F(r.standard_normal((len(u),2)),2200,9000)*(u>h)[:,None]*(.35+.65*(np.sin(2*np.pi*23*u)*np.sin(2*np.pi*7.3*u)>.1))[:,None]*np.exp(-(u-h).clip(0)*.5)[:,None];add(fx,sz,l['at'],.16);add(fx,CK('A',99,1.,True),l['at']+h,1.15,nm=False)
+        for q in range(17):
+            w_=h-1.75+.05+q*.1   # トンネルのガラスが、0.1秒に1枚ずつ割れる（test/zoltunnel.py と同じ）
+            if w_>0:add(fx,CK('A',q%14,.5)[:int(.3*sr)]*np.exp(-np.arange(int(.3*sr))/sr/.07)[:,None],l['at']+w_,.10+.30*q/17,nm=False)
         for q in range(7):add(fx,CK('A',q,.4)[:int(.5*sr)]*np.exp(-np.arange(int(.5*sr))/sr/.12)[:,None],l['at']+h+.35+q*.24,.22,nm=False)
         continue
     if l['fx'].startswith('mball:'):
-        # 魔法版（ブロワなし）: 冒頭の魔法と同じ音。低いうなりが近づき、盾6枚が1枚ずつ A（分厚いガラス）で割れる。時刻は test/magicball.py と同じ計算
-        W_=l['fx'][6:]=='V';L_=.36*5+.05-.05-.012;TE=2*L_/40;sl,h=(1,30/24) if W_ else (34,26/24);HT=[h+sl*(TE if i*.36/L_>=.985 else TE*(1-np.sqrt(max(0,1-i*.36/L_)))) for i in range(6)]
-        e_=(4.0 if W_ else 6.4);en=HT[-1];u=T(e_);gr=np.where(u<h,(u/h)**2.2,np.where(u<en,1.,np.exp(-(u-en).clip(0)*3.5)))*np.minimum((e_-u)/.05,1)
+        # 魔法版（ブロワなし）: 冒頭の魔法と同じ音。低いうなりが近づき、小さなバリア9枚が1枚ずつ A（分厚いガラス）で割れる。時刻は test/dream.py と同じ計算
+        W_=l['fx'][6:]=='V';L_=.17*8-.012;TE=2*L_/40;sl,h=(1,30/24) if W_ else (34,26/24);HT=[h+sl*(TE if i*.17/L_>=.985 else TE*(1-np.sqrt(max(0,1-i*.17/L_)))) for i in range(9)]
+        e_=(2.1 if W_ else 6.4);en=HT[-1];u=T(e_);gr=np.where(u<h,(u/h)**2.2,np.where(u<en,1.,np.exp(-(u-en).clip(0)*3.5)))*np.minimum((e_-u)/.05,1)
         ro=F(r.standard_normal((len(u),2)),70,900)*(.55+.45*np.sin(2*np.pi*(31*u+1.5*np.sin(2*np.pi*3*u))))[:,None]+.35*np.tanh(3*np.sin(2*np.pi*np.cumsum(46+30*gr)/sr))[:,None];add(fx,ro*gr[:,None],l['at'],.34)
         for i,q in enumerate(HT):
-            la=i==5;y=CK('A',99 if la else i,1. if la else .6,la)
+            la=i==8;y=CK('A',99 if la else i,1. if la else .6,la)
             if W_ and not la:y=y[:int(.35*sr)]*np.exp(-np.arange(min(len(y),int(.35*sr)))/sr/.08)[:,None]
             add(fx,y,l['at']+q,(1.15 if la else .30 if W_ else .75),nm=False)
         continue

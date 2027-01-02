@@ -43,4 +43,8 @@ SK=stack();tc=lambda i:next(j for j,p in enumerate(SK) if p[0]>=(i+.5)*.1-.037)*
 WN=dict(B=(tc(36)-.02,60),C=(tc(66)-.0009,600),D=(len(SK)*5e-4-5e-4-.070,30),I=(.0654,60),J=(.1057,15.5),K=(.1433,60),O=(.18705,11.3),Q=(.2449,50),R=(.3132,40),W=(-16/24,1))
 for e in tl:
     if (e['fx'] or '').startswith('stack:@'):k=e['fx'][7];D_=float(e['fx'][9:]);e['fx']=f'stack:{WN[k][0]:.5f}:{WN[k][0]+D_/WN[k][1]:.5f}:{D_}'
+def eg_(n):   # scenes.js の trial と同じ式: n枚の盾を出た球が、10cm後ろの卵に当たる時刻
+    j=next(j for j,q in enumerate(SK) if q[0]>=n*.1);return .3+1.2/40*4.6+(j*5e-4+.1/SK[j][1])*4.6
+for e in tl:
+    if (e['fx'] or '').startswith('egghit:@'):e['fx']=f"egghit:{eg_(int(e['fx'][8:])):.3f}"
 json.dump(dict(win=WN,stack=SK,dur=round(t+.3,3),lines=tl,ch=chs),open(out+'/timeline.json','w'),ensure_ascii=False);print('合計',t,'声',sum(len(r[0]) for r in R if r)/48000);print(chs)

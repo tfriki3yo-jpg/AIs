@@ -207,7 +207,7 @@ def build():
     tube(st,.00055,red);b.name='ball';b.rotation_mode='XYZ';X['ball']=b
     light((3.9,0,1.9),9.5,.25,120,(.80,.90,1),(3.9,0,0));light((3.9,-2.6,.9),9.5,.5,89,(.35,.6,1),(3.9,0,0));light((1.5,2.4,.35),4,.35,26,(1,.62,.35),(2.5,0,0))
     if not MAG and len(sys.argv)>1 and sys.argv[1] in 'QRDY':egg(X)
-    if len(sys.argv)>1 and sys.argv[1] in 'EGWXZ':light((-1.2,-2.2,1.6),1.6,1.0,95,(.9,.95,1),(.6,0,0))
+    if len(sys.argv)>1 and sys.argv[1] in 'EGWXZU':light((-1.2,-2.2,1.6),1.6,1.0,95,(.9,.95,1),(.6,0,0))
     wm=pbr('lamp',(0,0,0),.5,0,0,(1,.55,.25),7);cm=pbr('lamp2',(0,0,0),.5,0,0,(.3,.65,1),5)
     for i in range(18):v,f=bx((i*1.1-3,-5.5-.3*(i%3),.1+.5*(i%2)),(.05,.05,1.2));mesh('l',v,f,[cm if i%3 else wm])
     for i in range(10):v,f=bx((i*1.3-3,5.5,.3),(.05,.05,1.3));mesh('l',v,f,[cm if i%3 else wm])
@@ -236,14 +236,14 @@ ez=lambda u:u*u*(3-2*u)
 SH=dict(A=(100,-.004,60),B=(84,.130,60),C=(84,0.21593,600),D=(110,.356,30),E=(96,0,1),F=(130,.020,160),G=(84,0,1))
 SH.update(B=(84,float(TC[36])-.02,60),C=(84,float(TC[66])-.0009,600),D=(110,TS-.070,30));# 第8稿: 86枚を最初から最後まで続けて見せる（I・K・Q・R=スロー、J・O=早送り）。W=引きの絵で本当の速さ
 SH.update(I=(58,.0654,60),J=(14,.1057,15.5),K=(63,.1433,60),O=(14,.18705,11.3),Q=(82,.2449,50),R=(92,.3132,40),W=(60,-16/24,1),Y=(72,TS+.004,9))
-SH['X']=SH['Z']=(820,0,1)   # X=盾1枚の中身（1コマずつ全部描く。0〜）と、ブロワが消える前（700〜）。Z=消えたあと（700〜）
+SH['X']=SH['Z']=SH['U']=(820,0,1)   # X=盾1枚の中身（1コマずつ全部描く。0〜）と、ブロワが消える前（700〜）。Z=消えたあと（700〜）
 LEDK=428   # X でLEDがつくコマ（4の倍数。X・Zは4コマおきに描いて、間は scenes.js で混ぜる）
 SH['M']=(50,SH['A'][1]+50/24/60,60);SH['N']=(50,SH['C'][1],600)
 def shot(X,n,k):
     N,t0,sl=SH[n];u=k/(N-1);t=t0+k/FPS/sl
-    if n in 'XZ':
-        for i,o in enumerate(X['frames']):o.hide_render=i>0
-        for i,o in enumerate(X['hide']):o.hide_render=i>1
+    if n in 'XZU':   # U=枠も台も全部消えたあと
+        for i,o in enumerate(X['frames']):o.hide_render=i>0 or n=='U'
+        for i,o in enumerate(X['hide']):o.hide_render=i>1 or n=='U'
         state(X,0,False,lambda i:False);on=1. if k>=LEDK else 0.
         X['led'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=9*on;X['dif'].node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value=1.1*on
         u=k/674 if k<700 else .25+.5*(k-700)/119;setcam(X,(-.82+.16*u,-1.08+.16*u,.28),(.12,-.02,-.01),32,(.05,-.02,0),8);return 0
