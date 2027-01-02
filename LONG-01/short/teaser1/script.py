@@ -25,4 +25,5 @@ s('-',.7,v=['black',{}],fx='blackout')
 s('n','止まるのか。','とまるのか。',.0,['end',{}])
 s('n','続きは、本編で！','続きは、ほんぺんで！',.35,fx='hit')
 s('-',.5)
-s('-',1.5,v=['room',dict(cam='cat',solo=1)],fx='ding')
+s('-',1.2,v=['room',dict(cam='eggplay')],b='none',fx='paw')   # 猫が卵をつつく→画面の外で割れる→真顔
+s('-',1.1,fx='egg')
