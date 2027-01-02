@@ -17,7 +17,7 @@ const ROW=[['1号：横からの風','流すだけ'],['2号：光るプラズマ
 let FL=0;
 const fn={
  vcg:async(p,T,d,t)=>{
-  if(p.s==='M'&&p.beat){const n=Math.floor((t+.002)*24),e=n-84;const q=e<0?(tl.glass||[]).filter(h=>h<=t+.01).at(-1):null,g=q==null?0:Math.exp(-(t-q)*13);await full(e<0?'Y':'M',e<0?n:42+Math.min(33,e+1),e<0?1+.16*(n/84)**2+.07*g:1+.10*Math.exp(-e/5)+.05*clamp(e/28));if(g>.03){x.fillStyle=`rgba(150,200,255,${.22*g})`;x.fillRect(0,0,1080,1920)}}
+  if(p.s==='M'&&p.beat){const n=Math.floor((t+.002)*24),e=n-84;const q=e<0?(tl.glass||[]).filter(h=>h<=t+.01).at(-1):null,g=q==null?0:Math.exp(-(t-q)*13);await full(e<0?'Y':'M',e<0?n:42+Math.min(33,e+1),e<0?1+.16*(n/84)**2+.07*g:1+.10*Math.exp(-e/5)+.05*clamp(e/28));if(g>.03&&q<1.6){x.fillStyle=`rgba(150,200,255,${.12*g})`;x.fillRect(0,0,1080,1920)}}
   else if(p.s==='M'){await full('M',Math.min(75,Math.floor(T*24+.01)),1+.03*clamp((T-3)/2))}
   if(p.s==='X'&&p.k===5){const b=tl.beat[1];await full('X',676,1.04+.12*T/d,.45);tx('最後の相手',540,420,{f:DL(130),c:CY,k:pop(T,0,.12)});if(T>.12)tx(`${Math.round(144*clamp(T/(2*b-.04)))}`,540,690,{f:DL(T<2*b?270:330),c:T<2*b?'#fff':YE,k:T<2*b?1:1+.25*Math.exp(-(T-2*b)*14)});tx('km/h',540,920,{f:DL(120),k:pop(T,3*b,.12)});tx('野球ボール',540,1110,{f:DL(150),c:RD,k:pop(T,4*b,.12),max:800})}
   else if(p.s==='X'&&p.k===4){await full('X',676,1.04+.08*T/d,.45);tx('最後の相手',540,420,{f:DL(110),c:CY,k:pop(T,.05)});tx('144',540,690,{f:DL(330),c:YE,k:pop(T,.7)});tx('km/h',540,920,{f:DL(110),k:pop(T,.8)});note('球は時速144kmとして計算')}
