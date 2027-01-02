@@ -9,11 +9,12 @@ def post(p,d=None):return U.urlopen(U.Request(B+p,data=json.dumps(d).encode() if
 def voice(a):
     i,l=a
     if l[0] not in VO:return None
-    id_,sp,pi,it=VO[l[0]];k=l[6];key=json.dumps([l[0],l[2],k.get('soft'),k.get('big'),VO[l[0]]]+([k['kana'],k.get('sp')] if 'kana' in k else []),ensure_ascii=False);f=f'{out}/voice/{i}'
+    id_,sp,pi,it=VO[l[0]];k=l[6];key=json.dumps([l[0],l[2],k.get('soft'),k.get('big'),VO[l[0]]]+([k['kana'],k.get('sp')] if 'kana' in k else [k['sp']] if 'sp' in k else []),ensure_ascii=False);f=f'{out}/voice/{i}'
     if os.path.exists(f+'.key') and open(f+'.key').read()==key:sr,w=wavfile.read(f+'.wav');return w,'(同じ)'
     q=json.loads(post(f'/audio_query?speaker={id_}&text='+P.quote(l[2])))
     if k.get('soft'):sp,it=1.18 if l[0]=='w' else 1.06,.85
     if k.get('big'):it=1.7
+    sp=k.get('sp') or sp
     if 'kana' in k:q['accent_phrases']=json.loads(post(f'/accent_phrases?speaker={id_}&is_kana=true&text='+P.quote(k['kana'])));sp=k.get('sp') or sp   # 読みとアクセントを直接決める
     q.update(speedScale=sp,pitchScale=pi,intonationScale=it,prePhonemeLength=.02,postPhonemeLength=.03,outputSamplingRate=48000,outputStereo=False,pauseLengthScale=.65)
     sr,w=wavfile.read(io.BytesIO(post(f'/synthesis?speaker={id_}',q)));w=w.astype(np.float32)/32768;wavfile.write(f'{out}/voice/{i}.wav',sr,w);open(f+'.key','w').write(key);return w,q['kana']
