@@ -136,6 +136,15 @@ def blowers():
     return o
 def light(loc,size,sy,pw,col,to):
     d=D.lights.new('a','AREA');d.shape='RECTANGLE';d.size=size;d.size_y=sy;d.energy=pw;d.color=col;o=D.objects.new('a',d);bpy.context.collection.objects.link(o);o.location=loc;o.rotation_euler=(Vector(to)-Vector(loc)).to_track_quat('-Z','Y').to_euler();return o
+EGX=LX(NL-1)+.10+.0215   # 卵の中心。最後の盾の10cm後ろに、卵の手前の面がくる
+def egg(X):
+    # 最後の盾の後ろに置いた生卵（濃い茶色）と、それをのせる台。色と形は egghit.py と同じ
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=1,segments=64,ring_count=40);o=bpy.context.object;o.name='egg'
+    for v in o.data.vertices:z=v.co.z;k=.0215*(1-.13*z);v.co=(v.co.x*k,v.co.y*k,z*.0215*1.3)
+    bpy.ops.object.shade_smooth();m=pbr('egg',(.25,.082,.036),.42,0,.12);o.data.materials.append(m);o.location=(EGX,0,0)
+    def tb(r0,z0,r1,z1,m,n=40):V=[(EGX+r*math.cos(j*2*math.pi/n),r*math.sin(j*2*math.pi/n),z) for r,z in((r0,z0),(r1,z1)) for j in range(n)];q=mesh('cup',V,[[j,(j+1)%n,n+(j+1)%n,n+j] for j in range(n)],[m],smooth=True);q.modifiers.new('s','SOLIDIFY').thickness=.0015
+    tb(.0185,-.014,.0125,-.030,X['al']);tb(.006,-.030,.006,-.60,X['al'])
+    light((EGX+.35,-.45,.40),.25,.25,2.6,(1,.84,.66),(EGX,0,0))
 MAG=len(sys.argv)>1 and sys.argv[1] in('M','N')
 def build():
     bpy.ops.wm.read_factory_settings(use_empty=True);s=bpy.context.scene;w=D.worlds.new('w');s.world=w;w.use_nodes=True;w.node_tree.nodes['Background'].inputs[0].default_value=(.012,.020,.035,1);w.node_tree.nodes['Background'].inputs[1].default_value=.5
@@ -196,6 +205,7 @@ def build():
             z=[p+sd*q*a+tg*(a*.55) for a in(.008,.05,.10)];st.append([w/np.linalg.norm(w)*rb*h for w,h in zip(z,(1.002,1.014,1.000))])
     tube(st,.00055,red);b.name='ball';b.rotation_mode='XYZ';X['ball']=b
     light((3.9,0,1.9),9.5,.25,120,(.80,.90,1),(3.9,0,0));light((3.9,-2.6,.9),9.5,.5,89,(.35,.6,1),(3.9,0,0));light((1.5,2.4,.35),4,.35,26,(1,.62,.35),(2.5,0,0))
+    if not MAG and len(sys.argv)>1 and sys.argv[1] in 'QRDY':egg(X)
     if len(sys.argv)>1 and sys.argv[1] in 'EGW':light((-1.2,-2.2,1.6),1.6,1.0,95,(.9,.95,1),(.6,0,0))
     wm=pbr('lamp',(0,0,0),.5,0,0,(1,.55,.25),7);cm=pbr('lamp2',(0,0,0),.5,0,0,(.3,.65,1),5)
     for i in range(18):v,f=bx((i*1.1-3,-5.5-.3*(i%3),.1+.5*(i%2)),(.05,.05,1.2));mesh('l',v,f,[cm if i%3 else wm])
@@ -224,7 +234,7 @@ ez=lambda u:u*u*(3-2*u)
 # 場面: (コマ数, 開始の時刻, 何分の1の速さ)
 SH=dict(A=(100,-.004,60),B=(84,.130,60),C=(84,0.21593,600),D=(110,.356,30),E=(96,0,1),F=(130,.020,160),G=(84,0,1))
 SH.update(B=(84,float(TC[36])-.02,60),C=(84,float(TC[66])-.0009,600),D=(110,TS-.070,30));# 第8稿: 86枚を最初から最後まで続けて見せる（I・K・Q・R=スロー、J・O=早送り）。W=引きの絵で本当の速さ
-SH.update(I=(58,.0654,60),J=(14,.1057,15.5),K=(63,.1433,60),O=(14,.18705,11.3),Q=(82,.2449,50),R=(92,.3132,40),W=(60,-16/24,1))
+SH.update(I=(58,.0654,60),J=(14,.1057,15.5),K=(63,.1433,60),O=(14,.18705,11.3),Q=(82,.2449,50),R=(92,.3132,40),W=(60,-16/24,1),Y=(72,TS+.004,9))
 SH['M']=(50,SH['A'][1]+50/24/60,60);SH['N']=(50,SH['C'][1],600)
 def shot(X,n,k):
     N,t0,sl=SH[n];u=k/(N-1);t=t0+k/FPS/sl
@@ -266,6 +276,7 @@ def shot(X,n,k):
     if n=='R':setcam(X,(x-.33-.05*u,-.060+.004*u,.055),(x+.25,0,-.004),26,(x,0,0),5)
     if n=='B':setcam(X,(x+.62-.12*u+q[0],.030+q[1],.035+q[2]),(x-.1,0,0),26,(x,0,0),4)
     if n=='C':c=LX(66);setcam(X,(c-.083+.012*u,-.205,.045),(c-.004,0,.0),25,(c-.012,-.02,0),6)
+    if n=='Y':e=ez(u);setcam(X,(EGX+.33-.05*e,-.115+.02*e,.055),(EGX-.06,.012,-.004),34,(EGX,0,0),4)   # 卵の後ろから
     if n=='D':c=LX(NL-1);w=ez(min(1,u*1.3));setcam(X,(c-.46+.17*w,-.058+.01*w,.050-.008*w),(c-.03,0,-.004),30,(x,0,0),5)
     return t
 TB_=int(os.environ.get('TBM','40'))
