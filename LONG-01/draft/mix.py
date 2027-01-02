@@ -28,8 +28,9 @@ def bz(d,s=0):
     # プラズマのビビビ: 低いうなりを細かく切って、パチパチを足す
     t=T(d);q=np.sign(np.sin(2*np.pi*(118+14*np.sin(2*np.pi*9*t))*t+s));g=(np.sin(2*np.pi*27*t)>-.25)*1.;n=r.standard_normal(len(t))*(r.random(len(t))>.985)
     return F(q*g*.5+n*1.6,300,6500)*np.exp(-t*3.2/d*.9)*np.minimum(t/.004,1)
+E['vanish']=lambda:sum(np.concatenate([np.zeros(int(q*.16*sr)),tone(f,2.6-q*.16,2.2,(1,.25,.12))]) for q,f in enumerate((784,988,1175,1480,1568,1976,2349,2960,3136)))+F(r.standard_normal(int(2.6*sr)),2500,9000)*np.sin(np.pi*T(2.6)/2.6)**2*.5
 E.update(blip=lambda:np.concatenate([tone(1760,.07,12),np.zeros(int(.05*sr)),tone(2349,.35,7,(1,.3))]),air=lambda:np.ones(9)*1e-3,zap=lambda:bz(.75),brk=lambda:brk(.4),blower=lambda:BW*np.minimum(np.arange(len(BW))/sr/.15,1)[:,None]*np.minimum((len(BW)-np.arange(len(BW)))/sr/.6,1)[:,None],brkzap=lambda:(lambda b:np.pad(b/np.abs(b).max(),(0,max(0,len(T(.75))-len(b)))))(brk(.4))+.45*(lambda b:np.pad(b/np.abs(b).max(),(0,int(1.5*sr)-len(b))))(bz(.75)),boom=lambda:sum(np.pad(sw(70,42,.5,7),(int(sr/1.9)*k,int(sr/1.9)*(7-k))) for k in range(8)))
-G=dict(blip=.2,air=0,blower=.22,zap=.26,brk=.5,brkzap=.55,boom=.3,lights=.17,fling=.6,frontstop=.3,hit=.5,shot=.55,egg=.5,blackout=.5,win=.22,brass=.25,paw=.28,sizzle=.10,hush=.06,thud=.4,panel=.2,ding=.16,tick=.12)
+G=dict(vanish=.2,blip=.2,air=0,blower=.22,zap=.26,brk=.5,brkzap=.55,boom=.3,lights=.17,fling=.6,frontstop=.3,hit=.5,shot=.55,egg=.5,blackout=.5,win=.22,brass=.25,paw=.28,sizzle=.10,hush=.06,thud=.4,panel=.2,ding=.16,tick=.12)
 for l in LN:
     if not l['fx']:continue
     if l['fx'].startswith('stack:'):
@@ -109,12 +110,19 @@ for a,b,k in zs:
         for j,t in enumerate(np.arange(0,b-a,1.5)):
             c=prog[(j//2)%4];put(tone(m(c[j%3]),2.6,1.6,(1,.25,.08)),t,.07);put(tone(m(c[0]-12),2.8,1.3,(1,.2)),t,.05) if j%2==0 else None
     f=min(.12,(b-a)/4);z*=np.interp(np.arange(n)/sr,[0,f,b-a-.08,b-a],[0 if k!='pop' else .6,1,1,0])[:,None];i=int(a*sr);z=z[:N-i];mu[i:i+len(z)]+=z
+from scipy.ndimage import minimum_filter1d,uniform_filter1d
+# りきがイヤホンで確認: 曲は全体に小さく、部屋の場面は低音（120Hzより下）を大きく下げる
+rm=np.zeros(N)
+for l in LN:
+    if l['v'][0]=='room':rm[int(l['at']*sr):int(l['end']*sr)]=1
+rm=np.clip(uniform_filter1d(rm,int(.08*sr)),0,1)[:,None]
+from scipy.signal import butter as bt_,sosfiltfilt as sf_
+hp=sf_(bt_(2,140,'high',fs=sr,output='sos'),mu,axis=0);mu=mu*(1-rm)+(hp*.9+mu*.1)*rm;BG=.64
 for l in LN:
     if 'cap' in l:
         x,_=sf.read(f"{O}/voice/{l['i']}.wav");ac=x[np.abs(x)>.02];x=np.tanh(x/np.sqrt((ac**2).mean())*.15*1.5)/1.5;i=int(l['t0']*sr);x=x[:N-i];vo[i:i+len(x)]+=x
-e=F(np.abs(vo),5);dk=np.clip(e/.05,0,1)[:,None];mu*=1-.58*dk;fx*=1-.35*dk;mix=mu*.9+fx*.62+vo[:,None]
+e=F(np.abs(vo),5);dk=np.clip(e/.05,0,1)[:,None];mu*=1-.58*dk;fx*=1-.35*dk;mix=mu*BG+fx*.62+vo[:,None]
 import pyloudnorm as pl
 M=pl.Meter(sr);mix*=10**((-15-M.integrated_loudness(mix))/20);p=np.abs(mix).max(1);nd=np.minimum(1,.8/np.maximum(p,1e-9))
-from scipy.ndimage import minimum_filter1d,uniform_filter1d
 mix*=uniform_filter1d(minimum_filter1d(nd,481),241)[:,None];sf.write(O+'/mix.wav',mix,sr)
-v=dk[:,0]>.8;R=lambda a:20*np.log10(np.sqrt(np.mean(a**2))+1e-9);print('LUFS %.1f 最大 %.1f 声との差 %.1fdB'%(M.integrated_loudness(mix),20*np.log10(np.abs(mix).max()),R(vo[v])-R((mu*.9+fx*.62)[v])))
+v=dk[:,0]>.8;R=lambda a:20*np.log10(np.sqrt(np.mean(a**2))+1e-9);print('LUFS %.1f 最大 %.1f 声との差 %.1fdB'%(M.integrated_loudness(mix),20*np.log10(np.abs(mix).max()),R(vo[v])-R((mu*BG+fx*.62)[v])))
