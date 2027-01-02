@@ -22,7 +22,7 @@ const fn={
    if(p.k===1){tx('ブロワ',300,455,{f:DL(110),c:CY,k:pop(T,.1)});tx('時速 約356km',540,1010,{f:DL(104),c:YE,k:pop(T,1.5),max:930});note('ブロワの最大の風速（カタログ値）。新幹線は時速320km')}
    else{tx('盾 1枚',540,440,{f:DL(110),c:CY});tx('144',540,650,{f:DL(p.k===2?250:170),c:'#fff'});tx('km/h',540,p.k===2?810:765,{f:DL(64)});if(p.k===3){tx('▼',540,845,{f:NB(70),c:YE});tx('143',540,985,{f:DL(230),c:RD,k:pop(T,.05)})}note('理想の計算（風が弱まらず、正面から当たる場合）')}}
   if(p.s==='G'){await full('G',60,1.1+.05*T/d,.1,40-60*T/d);tx('盾 86枚',540,390,{f:DL(150),c:CY,k:pop(T,.05)});if(!p.t)tx('ブロワ 516台',540,560,{f:DL(100),c:YE,k:pop(T,.35)})}
-  if(p.s==='P'){const k=Math.min(151,Math.floor(T*24+.01)),q=tp(k),[X,v]=sx(Math.max(0,q)),n=q>.477?1:TB.filter(z=>q<z).length,h=Math.round(v*3.6);await full('P',k,1+.02*clamp((T-6.3)/2));
+  if(p.s==='P'){const k=Math.min(151,Math.floor(T*24+.01)),j=k-68,hf=p.half&&j>=0,q=hf?T3+j/24/60:tp(k),[X,v]=sx(Math.max(0,q)),n=q>.477?1:TB.filter(z=>q<z).length,h=Math.round(v*3.6);await full(hf&&j%2?'Q':'P',hf?(j%2?j:68+j/2):k,1+.02*clamp((T-6.3)/2));
    if(p.hook){note('スロー｜理想の計算｜飛び散る破片と音は演出');return}
    tx(`${h}`,600,330,{f:DL(200),c:h<40?RD:YE,al:'right'});tx('km/h',630,365,{f:DL(76),al:'left'});tx(`残り ${n}枚`,540,505,{f:DL(84),c:n<10?RD:CY});if(k>=48&&k<68)tx('▶▶ 早送り',470,1180,{f:DL(70),c:YE});note('スロー｜理想の計算｜飛び散る破片と音は演出')}},
  black:async()=>{x.fillStyle='#000';x.fillRect(0,0,1080,1920)},
