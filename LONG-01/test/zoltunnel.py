@@ -1,6 +1,6 @@
 # 冒頭: 黒い光線（自作デザイン）が、LEDの六角トンネルのガラスを次々に割り、最後の1枚で止まる。全部演出で、計算ではない
 # python zoltunnel.py <f|e> <コマ開始> <終了> <間隔> <幅> <サンプル> <出力の頭文字>   f=正面から迫る e=最後の1枚が止める
-import sys,os,math,time,types
+import json,sys,os,math,time,types
 A=sys.argv[1:];sys.argv=['barrier.py','Z'];import barrier as B,bpy,numpy as np
 from mathutils import Vector
 p=os.path.join(os.path.dirname(os.path.abspath(__file__)),'magic.py');src=open(p).read().split("if __name__=='__main__':")[0]
@@ -34,7 +34,8 @@ def state(X,k):
     else:u=max(0,hit);B.setcam(X,(XL+.20+.03*u+j[0],-.34+j[1],.085+j[2]),(XL-.085,0,-.004),24,(XL-.01,0,0),5)
 if __name__=='__main__':
     X=build();s=bpy.context.scene;W,H_=(map(int,A[4].split('x')) if 'x' in A[4] else (int(A[4]),int(A[4])*9//16));s.render.resolution_x=W;s.render.resolution_y=H_;s.render.resolution_percentage=100;s.cycles.samples=int(A[5]);print('NF',NF)
-    for k in range(int(A[1]),int(A[2]),int(A[3])):
-        f=B.L+f'{A[6]}{k:03d}.exr'
+    KL=json.load(open(A[7])) if len(A)>7 else None   # 8つ目に時刻の表を渡すと、拍に合わせた速さで描く（short/teaser1c/beatk.py）
+    for n in range(int(A[1]),int(A[2]),int(A[3])):
+        k=n if KL is None else KL[n];f=B.L+f'{A[6]}{n:03d}.exr'
         if os.path.exists(f):continue
-        z=time.time();state(X,k);s.render.filepath=f;bpy.ops.render.render(write_still=True);print('RENDER',k,round(time.time()-z,1),flush=True)
+        z=time.time();state(X,k);s.render.filepath=f;bpy.ops.render.render(write_still=True);print('RENDER',n,round(time.time()-z,1),flush=True)

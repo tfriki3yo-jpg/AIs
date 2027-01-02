@@ -12,8 +12,9 @@ def s(a,b,v,fx=None,cap=None,d=0.):
     out.append(e);return e
 def more(a,b,fx=None,cap=None,d=0.):e=s(a,b,out[-1]['v'],fx,cap,d);e['new']=False
 V=lambda n,**k:['vcg',dict(s=n,**k)]
-s(0,1.75,V('M'),'beam:1.75','ゾルトラーク。',.05);more(1.75,5,None,'止まれえええ！',.0)
-s(5,8,['room',dict(cam='lap',goro=1,bill=1)],'purr','……2480万円？',.05)
+# りきの希望（もやもやの修正）: お母さんの場面を外し、魔法で盾が拍ごとに割れる→6拍目で受け止める。CGの時刻は beatk.py
+MB=[i/2 for i in range(6)]+[3+i/4 for i in range(11)]
+s(0,4,V('M',beat=1),'magic:%.4f:'%(6*T)+','.join('%.4f'%(b*T) for b in MB),'ゾルトラーク。',.05);more(4,8,None,'止まれえええ！',.0)
 s(8,12,['words',{}],'hit')
 for i in range(3):s(12+i,13+i,['fail',dict(n=i+1,x=T/2)],'thud@%.3f'%(T/2))
 s(15,18,['egg',dict(a=.75-T,big=1)],'egghit:%.3f'%T)
@@ -29,4 +30,4 @@ more(35,36,f'stack:{TB[n]-2e-4:.5f}:{T3}:{T:.4f}');more(36,38,'hits:0');more(38,
 s(40,44,['black',{}],'blackout');more(41,44,None,'止まるのか。',.0);out[-2]['end']=B(41)
 s(44,48,['end',dict(go=1)],'hit');more(45,48,None,'続きは、本編で！',.2);out[-2]['end']=B(45)
 s(48,50,['room',dict(cam='eggplay',dt=T-.42)],'paw@%.3f'%(T-.2));more(50,52,'egg')
-t.update(lines=out,dur=round(B(52)+.1,3),beat=[.036,T]);json.dump(t,open(O+'/timeline.json','w'),ensure_ascii=False);print('長さ',t['dur'],[l['cap'] for l in out if 'cap' in l and l['t1']>l['end']])
+t.update(hits=[B(x) for x in(6,16,20,27,32,38,44)],lines=out,dur=round(B(52)+.1,3),beat=[.036,T]);json.dump(t,open(O+'/timeline.json','w'),ensure_ascii=False);print('長さ',t['dur'],[l['cap'] for l in out if 'cap' in l and l['t1']>l['end']])

@@ -56,6 +56,12 @@ for l in LN:
             if ',' in l['fx']:y=y[:int(.3*sr)]*np.exp(-np.arange(min(len(y),int(.3*sr)))/sr/.09)[:,None]
             add(fx,y,l['at']+float(q.rstrip('!')),1.1 if la else .8 if m_%4==0 else .5,nm=False)
         continue
+    if l['fx'].startswith('magic:'):   # 音ハメ版の魔法: うなり＋決めた時刻に割れるガラス＋受け止める一撃
+        _,h_,q_=l['fx'].split(':');h=float(h_);e_=next(q['at'] for q in LN if q['at']>l['at'] and q['new'])-l['at'];u=T(e_);gr=np.where(u<h,.35+.65*(u/h)**2.2,1.)*np.minimum((e_-u)/.05,1)
+        ro=F(r.standard_normal((len(u),2)),70,900)*(.55+.45*np.sin(2*np.pi*(31*u+1.5*np.sin(2*np.pi*3*u))))[:,None]+.35*np.tanh(3*np.sin(2*np.pi*np.cumsum(46+30*gr)/sr))[:,None];add(fx,ro*gr[:,None],l['at'],.36)
+        sz=F(r.standard_normal((len(u),2)),2200,9000)*(u>h)[:,None]*(.35+.65*(np.sin(2*np.pi*23*u)*np.sin(2*np.pi*7.3*u)>.1))[:,None]*np.exp(-(u-h).clip(0)*.5)[:,None];add(fx,sz,l['at'],.16);add(fx,CK('A',99,1.,True),l['at']+h,1.15,nm=False)
+        for m_,q in enumerate(q_.split(',')):add(fx,CK('A',m_%14,.5)[:int(.3*sr)]*np.exp(-np.arange(int(.3*sr))/sr/.08)[:,None],l['at']+float(q),.75 if m_<6 else .45+.02*m_,nm=False)
+        continue
     if l['fx'].startswith('beam:'):
         # 黒い攻撃魔法: 低くうなって近づき、盾に当たって「ドン、バリッ」、あとは押し合う音
         h=float(l['fx'][5:]);e_=next(q['at'] for q in LN if q['at']>l['at'] and q['new'])-l['at'];u=T(e_);gr=np.where(u<h,(u/h)**2.2,1.)*np.minimum((e_-u)/.05,1)
